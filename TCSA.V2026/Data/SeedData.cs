@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Models;
@@ -19,6 +20,155 @@ public static class SeedData
 
         await SeedChallenges(context);
         await SeedUsers(context);
+        await SeedActivityEdgeCases(context);
+    }
+
+    private static async Task SeedActivityEdgeCases(ApplicationDbContext context)
+    {
+        const int issueProjectId = 1005;
+        const int unknownArticleId = 999999;
+
+        var catalogXp = ProjectHelper.GetProjects().Cast<Article>()
+            .Concat(ArticleHelper.GetArticles())
+            .Concat(CourseHelper.GetCourses().SelectMany(c => c.Articles))
+            .ToDictionary(a => a.Id, a => a.ExperiencePoints);
+
+        if (catalogXp.ContainsKey(unknownArticleId) || catalogXp.ContainsKey(issueProjectId))
+        {
+            throw new InvalidOperationException("Edge-case seed IDs now collide with curriculum IDs. Pick unused IDs.");
+        }
+
+        var challenges = await context.Challenges.OrderBy(c => c.Id).Take(2).ToListAsync();
+        var loggedChallenge = challenges[0];     // has a (legacy) ChallengeCompleted activity row
+        var unloggedChallenge = challenges[1];   // completed the current way: XP added, no activity row
+        var chapters = CourseHelper.GetCourses().SelectMany(c => c.Articles).Take(60).ToList();
+        var blogPost = BlogHelper.GetArticles().First();
+        const int issueXp = 25;
+
+        var activity = new List<AppUserActivity>();
+        var earnedXp = 0;
+        var time = new DateTimeOffset(2025, 3, 1, 9, 0, 0, TimeSpan.Zero);
+
+        void Add(ActivityType type, int projectId = 0, int challengeId = 0, Level? level = null, bool sameTimeAsPrevious = false)
+        {
+            if (!sameTimeAsPrevious)
+            {
+                time = time.AddDays(1);
+            }
+
+            activity.Add(new AppUserActivity
+            {
+                ActivityType = type,
+                ProjectId = projectId,
+                ChallengeId = challengeId,
+                Level = level,
+                DateSubmitted = time
+            });
+
+            earnedXp += type switch
+            {
+                ActivityType.ArticleRead or ActivityType.CodeReviewCompleted => catalogXp.GetValueOrDefault(projectId),
+                ActivityType.ProjectCompleted => projectId == issueProjectId ? issueXp : catalogXp[projectId],
+                ActivityType.ChallengeCompleted => loggedChallenge.ExperiencePoints,
+                _ => 0
+            };
+        }
+
+        // Oldest first
+        Add(ActivityType.ArticleRead, (int)ArticleName.StartHere);                  // article, 5 XP
+        Add(ActivityType.ArticleRead, blogPost.Id);                                 // blog post, 0 XP
+        Add(ActivityType.ProjectSubmitted, (int)ArticleName.Calculator);            // 0 XP
+        Add(ActivityType.ProjectCompleted, (int)ArticleName.Calculator);
+        Add(ActivityType.NewBelt);                                                  // legacy belt row: Level is null
+
+        foreach (var chapter in chapters)                                           // 60 course chapters: pushes past one page (50)
+        {
+            Add(ActivityType.ArticleRead, chapter.Id);
+        }
+
+        Add(ActivityType.ArticleRead, (int)ArticleName.StartHere);                  // same article again: older read is flagged as duplicate
+        Add(ActivityType.ProjectSubmitted, (int)ArticleName.HabitLogger);
+        Add(ActivityType.CodeReviewCompleted, (int)ArticleName.MathGame, sameTimeAsPrevious: true); // same timestamp: ordered by Id
+        Add(ActivityType.ProjectCompleted, (int)ArticleName.HabitLogger);
+        Add(ActivityType.IssueSubmitted, issueProjectId);                           // legacy type, 0 XP
+        Add(ActivityType.ProjectCompleted, issueProjectId);                         // issue completion: XP comes from Issues
+        Add(ActivityType.ChallengeCompleted, challengeId: loggedChallenge.Id);      // legacy type, XP comes from Challenges
+        Add(ActivityType.ArticleRead, unknownArticleId);                            // item no longer in the curriculum: 0 XP, no title
+        Add(ActivityType.ProjectCompleted, (int)ArticleName.FreestyleProject);
+        Add(ActivityType.ProjectCompleted, (int)ArticleName.FreestyleProject);      // repeat Freestyle: flagged as duplicate (known false positive)
+        Add(ActivityType.NewBelt, level: Level.Green);                              // belt row with a stored level
+
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid().ToString(),
+            UserName = "activity@example.com",
+            NormalizedUserName = "ACTIVITY@EXAMPLE.COM",
+            Email = "activity@example.com",
+            NormalizedEmail = "ACTIVITY@EXAMPLE.COM",
+            FirstName = "Activity",
+            LastName = "Edgecases",
+            Country = "Poland",
+            EmailConfirmed = true,
+            GithubLogin = false,
+            Level = Level.Green,
+            // The unlogged challenge's XP is in the balance but has no activity row, so the oldest
+            // row's running total is higher than the XP that row earned (by unloggedChallenge.ExperiencePoints).
+            ExperiencePoints = earnedXp + unloggedChallenge.ExperiencePoints,
+            UserActivity = activity,
+            DashboardProjects =
+            [
+                new DashboardProject
+                {
+                    ProjectId = (int)ArticleName.Calculator,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/CodeReviews.Console.Calculator/pull/900",
+                    IsCompleted = true,
+                    DateSubmitted = new DateTimeOffset(2025, 3, 4, 9, 0, 0, TimeSpan.Zero),
+                    DateCompleted = new DateTimeOffset(2025, 3, 5, 9, 0, 0, TimeSpan.Zero),
+                    DateRequestedChange = DateTimeOffset.MinValue,
+                },
+                new DashboardProject
+                {
+                    ProjectId = (int)ArticleName.HabitLogger,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/CodeReviews.Console.HabitTracker/pull/900",
+                    IsCompleted = true,
+                    DateSubmitted = new DateTimeOffset(2025, 5, 7, 9, 0, 0, TimeSpan.Zero),
+                    DateCompleted = new DateTimeOffset(2025, 5, 8, 9, 0, 0, TimeSpan.Zero),
+                    DateRequestedChange = DateTimeOffset.MinValue,
+                },
+                new DashboardProject
+                {
+                    ProjectId = issueProjectId,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/TCSA.V2/pull/900",
+                    IsCompleted = true,
+                    DateSubmitted = new DateTimeOffset(2025, 5, 9, 9, 0, 0, TimeSpan.Zero),
+                    DateCompleted = new DateTimeOffset(2025, 5, 10, 9, 0, 0, TimeSpan.Zero),
+                    DateRequestedChange = DateTimeOffset.MinValue,
+                },
+            ],
+            Issues =
+            [
+                new CommunityIssue
+                {
+                    Title = "Add keyboard shortcuts to the Activity page",
+                    ProjectId = issueProjectId,
+                    CommunityProjectId = (int)CommunityProject.TCSA,
+                    ExperiencePoints = issueXp,
+                    Type = IssueType.Feature,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/TCSA.V2/issues/900",
+                    IconUrl = "icons8-construction-64.png",
+                    IsClosed = true,
+                },
+            ],
+            UserChallenges =
+            [
+                new UserChallenge { ChallengeId = loggedChallenge.Id, CompletedAt = new DateTime(2025, 5, 11, 9, 0, 0, DateTimeKind.Utc) },
+                new UserChallenge { ChallengeId = unloggedChallenge.Id, CompletedAt = new DateTime(2025, 5, 12, 9, 0, 0, DateTimeKind.Utc) },
+            ],
+        };
+        user.PasswordHash = new PasswordHasher<ApplicationUser>().HashPassword(user, "Password123!");
+
+        await context.Users.AddAsync(user);
+        await context.SaveChangesAsync();
     }
 
     private static async Task SeedUsers(ApplicationDbContext context)
