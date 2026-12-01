@@ -100,9 +100,10 @@ public static class SeedData
                     DateCompleted = new DateTimeOffset(new DateTime(2025, 1, 4, 0, 0, 0, DateTimeKind.Utc)),
                     DateRequestedChange = DateTimeOffset.MinValue,
                 },
+                // Community issues (ProjectId = CommunityIssue.ProjectId, see SeedCommunityIssues)
                 new DashboardProject
                 {
-                    ProjectId = 207,
+                    ProjectId = 1001,
                     GithubUrl = "https://github.com/TheCSharpAcademy/TCSA.V2/pull/501",
                     IsCompleted = true,
                     IsArchived = false,
@@ -110,6 +111,30 @@ public static class SeedData
                     IsPendingReview = false,
                     DateSubmitted = new DateTimeOffset(new DateTime(2025, 8, 15, 10, 0, 0, DateTimeKind.Utc)),
                     DateCompleted = new DateTimeOffset(new DateTime(2025, 8, 16, 12, 0, 0, DateTimeKind.Utc)),
+                    DateRequestedChange = DateTimeOffset.MinValue,
+                },
+                new DashboardProject
+                {
+                    ProjectId = 1002,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/TCSA.V2/pull/485",
+                    IsCompleted = true,
+                    IsArchived = false,
+                    IsPendingNotification = false,
+                    IsPendingReview = false,
+                    DateSubmitted = new DateTimeOffset(new DateTime(2025, 7, 20, 10, 0, 0, DateTimeKind.Utc)),
+                    DateCompleted = new DateTimeOffset(new DateTime(2025, 7, 21, 12, 0, 0, DateTimeKind.Utc)),
+                    DateRequestedChange = DateTimeOffset.MinValue,
+                },
+                new DashboardProject
+                {
+                    ProjectId = 1003,
+                    GithubUrl = "https://github.com/TheCSharpAcademy/TCSA.V2/pull/470",
+                    IsCompleted = true,
+                    IsArchived = false,
+                    IsPendingNotification = false,
+                    IsPendingReview = false,
+                    DateSubmitted = new DateTimeOffset(new DateTime(2025, 6, 10, 10, 0, 0, DateTimeKind.Utc)),
+                    DateCompleted = new DateTimeOffset(new DateTime(2025, 6, 11, 12, 0, 0, DateTimeKind.Utc)),
                     DateRequestedChange = DateTimeOffset.MinValue,
                 },
                 // Freestyle project
@@ -738,7 +763,7 @@ public static class SeedData
                 new CommunityIssue
                 {
                     Title = "Add dark mode to the Statistics page",
-                    ProjectId = 207,
+                    ProjectId = 1004,
                     CommunityProjectId = (int)CommunityProject.TCSA,
                     ExperiencePoints = 10,
                     Type = IssueType.Feature,
@@ -910,7 +935,7 @@ public static class SeedData
             {
                 Title = "Add pagination to the community feed",
                 AppUserId = userId,
-                ProjectId = 207,
+                ProjectId = 1001,
                 CommunityProjectId = (int)CommunityProject.TCSA,
                 ExperiencePoints = 20,
                 Type = IssueType.Feature,
@@ -922,7 +947,7 @@ public static class SeedData
             {
                 Title = "Fix broken link on the Contact page",
                 AppUserId = userId,
-                ProjectId = 207,
+                ProjectId = 1002,
                 CommunityProjectId = (int)CommunityProject.TCSA,
                 ExperiencePoints = 10,
                 Type = IssueType.Bugfix,
@@ -934,7 +959,7 @@ public static class SeedData
             {
                 Title = "Translate the Privacy page to Portuguese",
                 AppUserId = userId,
-                ProjectId = 207,
+                ProjectId = 1003,
                 CommunityProjectId = (int)CommunityProject.TCSA,
                 ExperiencePoints = 15,
                 Type = IssueType.Translation,
