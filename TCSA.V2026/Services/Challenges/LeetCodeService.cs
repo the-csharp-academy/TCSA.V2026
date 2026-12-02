@@ -24,11 +24,12 @@ public class LeetCodeService : IChallengePlatformService
     {
         using (var context = _factory.CreateDbContext())
         {
+            var completedAt = DateTime.UtcNow;
             var project = context.UserChallenges.Add(new UserChallenge
             {
                 UserId = request.UserId,
                 ChallengeId = request.ChallengeId,
-                CompletedAt = DateTime.UtcNow
+                CompletedAt = completedAt
             });
 
             var user = await context.AspNetUsers
@@ -40,6 +41,15 @@ public class LeetCodeService : IChallengePlatformService
                 .FirstOrDefaultAsync();
 
             user.ExperiencePoints += challenge.ExperiencePoints;
+
+            context.UserActivity.Add(new AppUserActivity
+            {
+                AppUserId = request.UserId,
+                ChallengeId = request.ChallengeId,
+                ProjectId = 0,
+                DateSubmitted = completedAt,
+                ActivityType = ActivityType.ChallengeCompleted
+            });
 
             await context.SaveChangesAsync();
         }
