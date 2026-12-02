@@ -1,12 +1,9 @@
 ﻿@page "/adminactivity/{UserId}"
 @using Microsoft.AspNetCore.Authorization
-@using System.Security.Claims
 @using System.ComponentModel.DataAnnotations
-@using TCSA.V2026.Data.Curriculum
+@using TCSA.V2026.Components.Pages.Dashboard
 @using TCSA.V2026.Data.DTOs
 @using TCSA.V2026.Data.Models
-@using TCSA.V2026.Data.Models.Responses
-@using TCSA.V2026.Components.UI
 @using TCSA.V2026.Helpers
 @using TCSA.V2026.Helpers.Constants
 @using TCSA.V2026.Services
@@ -117,10 +114,8 @@
     @code {
     [Inject] private NavigationManager Navigation { get; set; }
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
-    [Inject] private IProjectService ProjectService { get; set; }
     [Inject] private IActivityService ActivityService { get; set; }
     [Inject] private IUserService UserService { get; set; }
-    [Inject] protected ICommunityService CommunityService { get; set; }
     [Parameter] public string UserId { get; set; }
 
     private ApplicationUser User { get; set; }
