@@ -35,8 +35,7 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
 
             if (recentCount >= FeedbackLimits.RateLimitMaxSubmissions)
             {
-                return Result.Failure(new Error(FeedbackErrorCodes.RateLimited,
-                    "You've sent a lot of feedback in a short time. Please try again in a few minutes."));
+                return Result.Failure(FeedbackErrors.RateLimited);
             }
 
             var isBug = submission.Category == FeedbackCategory.Bug;
@@ -61,7 +60,7 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to save feedback for user {UserId}", userId);
-            return Result.Failure(new Error(FeedbackErrorCodes.Unexpected, "Something went wrong while sending your feedback. Please try again."));
+            return Result.Failure(FeedbackErrors.Unexpected("sending your feedback"));
         }
     }
 
@@ -69,19 +68,18 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
-            return new Error(FeedbackErrorCodes.UserRequired, "You need to be signed in to send feedback.");
+            return FeedbackErrors.UserRequired;
         }
 
         if (!Enum.IsDefined(submission.Category))
         {
-            return new Error(FeedbackErrorCodes.CategoryInvalid, "Please choose a valid feedback category.");
+            return FeedbackErrors.CategoryInvalid;
         }
 
         var descriptionLength = submission.Description?.Trim().Length ?? 0;
         if (descriptionLength < FeedbackLimits.DescriptionMinLength || descriptionLength > FeedbackLimits.DescriptionMaxLength)
         {
-            return new Error(FeedbackErrorCodes.DescriptionLength,
-                $"Please write between {FeedbackLimits.DescriptionMinLength} and {FeedbackLimits.DescriptionMaxLength} characters.");
+            return FeedbackErrors.DescriptionLength;
         }
 
         if (submission.Category != FeedbackCategory.Bug)
@@ -91,17 +89,17 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
 
         if (submission.Area is not { } area || !Enum.IsDefined(area))
         {
-            return new Error(FeedbackErrorCodes.AreaRequired, "Please choose the area the bug is in.");
+            return FeedbackErrors.AreaRequired;
         }
 
         if (string.IsNullOrWhiteSpace(submission.Page))
         {
-            return new Error(FeedbackErrorCodes.PageRequired, "Please tell us which page the bug is on.");
+            return FeedbackErrors.PageRequired;
         }
 
         if (FeedbackPageHelper.Normalize(submission.Page).Length > FeedbackLimits.PageMaxLength)
         {
-            return new Error(FeedbackErrorCodes.PageTooLong, $"The page can be at most {FeedbackLimits.PageMaxLength} characters.");
+            return FeedbackErrors.PageTooLong;
         }
 
         return null;

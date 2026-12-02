@@ -58,7 +58,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             .ToDto()
             .FirstOrDefaultAsync();
 
-        return item is null ? Result.Failure<FeedbackAdminItemDto>(NotFound) : Result.Success(item);
+        return item is null ? Result.Failure<FeedbackAdminItemDto>(FeedbackErrors.NotFound) : Result.Success(item);
     }
 
     public async Task<Result> DeleteItem(int id)
@@ -70,7 +70,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             var item = await context.FeedbackItems.FirstOrDefaultAsync(f => f.Id == id);
             if (item is null)
             {
-                return Result.Failure(NotFound);
+                return Result.Failure(FeedbackErrors.NotFound);
             }
 
             context.FeedbackItems.Remove(item);
@@ -80,12 +80,12 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result.Failure(Conflict);
+            return Result.Failure(FeedbackErrors.Conflict);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to delete feedback item {FeedbackId}", id);
-            return Result.Failure(new Error(FeedbackErrorCodes.Unexpected, "Something went wrong while deleting the feedback."));
+            return Result.Failure(FeedbackErrors.Unexpected("deleting the feedback"));
         }
     }
 
@@ -201,7 +201,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
     {
         if (!Enum.IsDefined(state))
         {
-            return Result.Failure(InvalidState);
+            return Result.Failure(FeedbackErrors.StateInvalid);
         }
 
         try
@@ -211,7 +211,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             var item = await context.FeedbackItems.FirstOrDefaultAsync(f => f.Id == id);
             if (item is null)
             {
-                return Result.Failure(NotFound);
+                return Result.Failure(FeedbackErrors.NotFound);
             }
 
             item.ReviewState = state;
@@ -221,12 +221,12 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result.Failure(Conflict);
+            return Result.Failure(FeedbackErrors.Conflict);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to set state {State} on feedback item {FeedbackId}", state, id);
-            return Result.Failure(new Error(FeedbackErrorCodes.Unexpected, "Something went wrong while updating the feedback."));
+            return Result.Failure(FeedbackErrors.Unexpected("updating the feedback"));
         }
     }
 
@@ -234,7 +234,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
     {
         if (!Enum.IsDefined(state))
         {
-            return Result.Failure<int>(InvalidState);
+            return Result.Failure<int>(FeedbackErrors.StateInvalid);
         }
 
         try
@@ -244,13 +244,13 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             var items = await InCluster(context.FeedbackItems, cluster).ToListAsync();
             if (items.Count == 0)
             {
-                return Result.Failure<int>(NotFound);
+                return Result.Failure<int>(FeedbackErrors.NotFound);
             }
 
             var toChange = items.Where(f => f.ReviewState == FeedbackReviewState.New).ToList();
             if (toChange.Count != expectedNewCount)
             {
-                return Result.Failure<int>(Conflict);
+                return Result.Failure<int>(FeedbackErrors.Conflict);
             }
 
             foreach (var item in toChange)
@@ -264,12 +264,12 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result.Failure<int>(Conflict);
+            return Result.Failure<int>(FeedbackErrors.Conflict);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to set state {State} on feedback cluster {Category} {Page}", state, cluster.Category, cluster.Page);
-            return Result.Failure<int>(new Error(FeedbackErrorCodes.Unexpected, "Something went wrong while updating the feedback."));
+            return Result.Failure<int>(FeedbackErrors.Unexpected("updating the feedback"));
         }
     }
 
@@ -282,12 +282,12 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             var items = await InCluster(context.FeedbackItems, cluster).ToListAsync();
             if (items.Count == 0)
             {
-                return Result.Failure<int>(NotFound);
+                return Result.Failure<int>(FeedbackErrors.NotFound);
             }
 
             if (items.Count != expectedCount)
             {
-                return Result.Failure<int>(Conflict);
+                return Result.Failure<int>(FeedbackErrors.Conflict);
             }
 
             context.FeedbackItems.RemoveRange(items);
@@ -297,22 +297,18 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result.Failure<int>(Conflict);
+            return Result.Failure<int>(FeedbackErrors.Conflict);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to delete feedback cluster {Category} {Page}", cluster.Category, cluster.Page);
-            return Result.Failure<int>(new Error(FeedbackErrorCodes.Unexpected, "Something went wrong while deleting the feedback."));
+            return Result.Failure<int>(FeedbackErrors.Unexpected("deleting the feedback"));
         }
     }
 
     private const int OverviewResponseWindowDays = 7;
     private const int OverviewRecentItemCount = 5;
     private const int OverviewTopClusterCount = 3;
-
-    private static readonly Error InvalidState = new(FeedbackErrorCodes.StateInvalid, "That is not a valid review state.");
-
-    private static readonly Error Conflict = new(FeedbackErrorCodes.Conflict, "This feedback changed while you were looking at it. The list has been refreshed, so please review it and try again.");
 
     private static IQueryable<FeedbackClusterDto> Clusters(IQueryable<FeedbackItem> items) =>
         items
@@ -373,8 +369,6 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             cluster.SampleBody = bodies[sampleIds[cluster.Key]];
         }
     }
-
-    private static readonly Error NotFound = new(FeedbackErrorCodes.NotFound, "That feedback item no longer exists.");
 
     private static IQueryable<FeedbackItem> ApplyFilter(IQueryable<FeedbackItem> query, FeedbackAdminFilter filter)
     {
