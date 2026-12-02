@@ -6,6 +6,7 @@ using TCSA.V2026.Data.DTOs;
 using TCSA.V2026.Data.DTOs.Challenges;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Services.Challenges;
 
 namespace TCSA.V2026.IntegrationTests;
@@ -59,6 +60,34 @@ public class CodeWarsServiceTests : IntegrationTestsBase
             .FirstOrDefault(u => u.Id.Equals("user1"));
 
         Assert.That(user.ExperiencePoints, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task MarkChallengeAsCompleted_ShouldAddActivityRow()
+    {
+        using (var seedContext = DbContextFactory.CreateDbContext())
+        {
+            seedContext.Challenges.Add(new Challenge
+            {
+                Id = 1,
+                ExternalId = "fakeId",
+                Description = "desc",
+                Keywords = "kw",
+                Name = "challenge1",
+                ExperiencePoints = 1,
+                Platform = ChallengePlatform.CodeWars,
+                Level = Level.Green,
+            });
+            await seedContext.SaveChangesAsync();
+        }
+
+        await _service.MarkChallengeAsCompleted(new MarkChallengeCompletedRequest(1, "user1"));
+        using var assertContext = DbContextFactory.CreateDbContext();
+        var activityRow = assertContext.UserActivity
+            .FirstOrDefault(a => a.AppUserId.Equals("user1") && a.ChallengeId == 1);
+
+        Assert.That(activityRow, Is.Not.Null);
+        Assert.That(activityRow!.ActivityType, Is.EqualTo(ActivityType.ChallengeCompleted));
     }
 
     [Test]
@@ -136,6 +165,33 @@ public class CodeWarsServiceTests : IntegrationTestsBase
         {
             Assert.That(result.IsSuccess, Is.True);
             Assert.That(result.Value.Single(c => c.Id == "abc").IsCompleted, Is.False);
+        }
+    }
+
+    [Test]
+    public async Task SyncChallenge_SameChallengeSyncedMultipleTimes_AwardsXpOnlyOnce()
+    {
+        await SeedChallenge(1, "abc", ChallengeCategory.SQL, 10);
+        var service = CreateService(HttpStatusCode.OK, CompletedChallengesJson("abc", "sql"));
+
+        var syncTasks = new List<Task<Result>>();
+        for (int i = 0; i < 5; i++)
+        {
+            syncTasks.Add(service.SyncChallenge(CreateSyncRequest("abc", ChallengeCategory.SQL)));
+        }
+        await Task.WhenAll(syncTasks);
+
+        using var assertContext = DbContextFactory.CreateDbContext();
+        var challengeActivityRows = assertContext.UserActivity
+            .Count(a => a.AppUserId == "user1"
+                && a.ChallengeId == 1
+                && a.ActivityType == ActivityType.ChallengeCompleted);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(syncTasks.Count(t => t.Result.IsSuccess), Is.EqualTo(1));
+            Assert.That(GetUserXp("user1"), Is.EqualTo(10));
+            Assert.That(challengeActivityRows, Is.EqualTo(1));
         }
     }
 

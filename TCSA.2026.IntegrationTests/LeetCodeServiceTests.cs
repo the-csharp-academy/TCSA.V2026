@@ -5,6 +5,7 @@ using TCSA.V2026.Data.DTOs;
 using TCSA.V2026.Data.DTOs.Challenges;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Services.Challenges;
 
 namespace TCSA.V2026.IntegrationTests;
@@ -54,6 +55,34 @@ public class LeetCodeServiceTests : IntegrationTestsBase
             .FirstOrDefault(u => u.Id.Equals("user1"));
 
         Assert.That(user.ExperiencePoints, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task MarkChallengeAsCompleted_ShouldAddActivityRow()
+    {
+        using (var seedContext = DbContextFactory.CreateDbContext())
+        {
+            seedContext.Challenges.Add(new Challenge
+            {
+                Id = 1,
+                ExternalId = "fakeId",
+                Description = "desc",
+                Keywords = "kw",
+                Name = "challenge1",
+                ExperiencePoints = 1,
+                Platform = ChallengePlatform.LeetCode,
+                Level = Level.Green,
+            });
+            await seedContext.SaveChangesAsync();
+        }
+
+        await _service.MarkChallengeAsCompleted(new MarkChallengeCompletedRequest(1, "user1"));
+        using var assertContext = DbContextFactory.CreateDbContext();
+        var activityRow = assertContext.UserActivity
+            .FirstOrDefault(a => a.AppUserId.Equals("user1") && a.ChallengeId == 1);
+
+        Assert.That(activityRow, Is.Not.Null);
+        Assert.That(activityRow!.ActivityType, Is.EqualTo(ActivityType.ChallengeCompleted));
     }
 
     [Test]
@@ -288,6 +317,46 @@ public class LeetCodeServiceTests : IntegrationTestsBase
 
         Assert.That(response.IsFailure, Is.True);
         Assert.That(response.Message, Is.EqualTo("Failed to retrieve your recent submissions from LeetCode. Contact support if the issue persists."));
+    }
+
+    [Test]
+    public async Task SyncChallenge_SameChallengeSyncedMultipleTimes_AwardsXpOnlyOnce()
+    {
+        _service = CreateService(HttpStatusCode.OK, """
+            {
+              "data": {
+                "recentAcSubmissionList": [
+                  {
+                    "title": "Two Sum",
+                    "titleSlug": "two-sum",
+                    "statusDisplay": "Accepted",
+                    "lang": "csharp"
+                  }
+                ]
+              }
+            }
+            """);
+        await SeedTwoSumChallenge();
+
+        var syncTasks = new List<Task<Result>>();
+        for (int i = 0; i < 5; i++)
+        {
+            syncTasks.Add(_service.SyncChallenge(CreateTwoSumRequest()));
+        }
+        await Task.WhenAll(syncTasks);
+
+        using var assertContext = DbContextFactory.CreateDbContext();
+        var challengeActivityRows = assertContext.UserActivity
+            .Count(a => a.AppUserId == "user1"
+                && a.ChallengeId == 1
+                && a.ActivityType == ActivityType.ChallengeCompleted);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(syncTasks.Count(t => t.Result.IsSuccess), Is.EqualTo(1));
+            Assert.That(GetUserXp("user1"), Is.EqualTo(50));
+            Assert.That(challengeActivityRows, Is.EqualTo(1));
+        }
     }
 
     [Test]
