@@ -18,7 +18,7 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
 {
     public async Task<Result> Submit(string userId, FeedbackSubmissionDto submission)
     {
-        var invalid = Validate(userId, submission);
+        var invalid = FeedbackSubmissionValidator.Validate(userId, submission);
         if (invalid is not null)
         {
             return Result.Failure(invalid);
@@ -55,54 +55,13 @@ public class FeedbackService(IDbContextFactory<ApplicationDbContext> _factory, I
             context.FeedbackItems.Add(item);
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(FeedbackErrorCodes.Submitted, "Thanks for your feedback!"));
+            return Result.Success(FeedbackSuccesses.Submitted);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to save feedback for user {UserId}", userId);
             return Result.Failure(FeedbackErrors.Unexpected("sending your feedback"));
         }
-    }
-
-    private static Error? Validate(string userId, FeedbackSubmissionDto submission)
-    {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return FeedbackErrors.UserRequired;
-        }
-
-        if (!Enum.IsDefined(submission.Category))
-        {
-            return FeedbackErrors.CategoryInvalid;
-        }
-
-        var descriptionLength = submission.Description?.Trim().Length ?? 0;
-        if (descriptionLength < FeedbackLimits.DescriptionMinLength || descriptionLength > FeedbackLimits.DescriptionMaxLength)
-        {
-            return FeedbackErrors.DescriptionLength;
-        }
-
-        if (submission.Category != FeedbackCategory.Bug)
-        {
-            return null;
-        }
-
-        if (submission.Area is not { } area || !Enum.IsDefined(area))
-        {
-            return FeedbackErrors.AreaRequired;
-        }
-
-        if (string.IsNullOrWhiteSpace(submission.Page))
-        {
-            return FeedbackErrors.PageRequired;
-        }
-
-        if (FeedbackPageHelper.Normalize(submission.Page).Length > FeedbackLimits.PageMaxLength)
-        {
-            return FeedbackErrors.PageTooLong;
-        }
-
-        return null;
     }
 
     private static string Truncate(string value, int maxLength) =>

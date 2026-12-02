@@ -255,7 +255,7 @@ public class SurveyServiceTests : IntegrationTestsBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.IsSuccess, Is.True, result.Message);
-            Assert.That(result.Reason.Code, Is.EqualTo(SurveyErrorCodes.Submitted));
+            Assert.That(result.Reason.Code, Is.EqualTo(SurveySuccessCodes.Submitted));
             Assert.That(response.SurveyId, Is.EqualTo(seeded.SurveyId));
             Assert.That(response.AppUserId, Is.EqualTo(UserId));
             Assert.That(response.SubmittedAt, Is.EqualTo(DateTimeOffset.UtcNow).Within(TimeSpan.FromMinutes(1)));
@@ -654,7 +654,7 @@ public class SurveyServiceTests : IntegrationTestsBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.IsSuccess, Is.True, result.Message);
-            Assert.That(result.Reason.Code, Is.EqualTo(SurveyErrorCodes.Refused));
+            Assert.That(result.Reason.Code, Is.EqualTo(SurveySuccessCodes.Refused));
             Assert.That(await context.SurveyResponses.CountAsync(), Is.Zero);
             Assert.That(await context.SurveyRefusals.CountAsync(r => r.SurveyId == seeded.SurveyId && r.AppUserId == UserId), Is.EqualTo(1));
         }

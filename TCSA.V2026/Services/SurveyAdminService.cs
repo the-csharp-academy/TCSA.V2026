@@ -45,7 +45,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             context.Surveys.Add(survey);
             await context.SaveChangesAsync();
 
-            return Result.Success(survey.Id, new Success(SurveyErrorCodes.Created, "Survey saved as a draft."));
+            return Result.Success(survey.Id, SurveySuccesses.DraftSaved);
         }
         catch (Exception ex)
         {
@@ -104,7 +104,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             survey.Status = SurveyStatus.Active;
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Activated, "Survey activated. It is now available to every user."));
+            return Result.Success(SurveySuccesses.Activated);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -137,7 +137,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             survey.Status = SurveyStatus.Inactive;
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Deactivated, "Survey deactivated. Its responses are kept."));
+            return Result.Success(SurveySuccesses.Deactivated);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -192,7 +192,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
 
             await transaction.CommitAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Deleted, "Survey deleted."));
+            return Result.Success(SurveySuccesses.Deleted);
         }
         catch (Exception ex)
         {

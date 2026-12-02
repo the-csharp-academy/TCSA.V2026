@@ -76,7 +76,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             context.FeedbackItems.Remove(item);
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(FeedbackErrorCodes.Deleted, "Feedback deleted."));
+            return Result.Success(FeedbackSuccesses.ItemDeleted);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -217,7 +217,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             item.ReviewState = state;
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(FeedbackErrorCodes.Updated, $"Marked as {state}."));
+            return Result.Success(FeedbackSuccesses.ItemStateSet(state));
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -260,7 +260,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
 
             await context.SaveChangesAsync();
 
-            return Result.Success(toChange.Count, new Success(FeedbackErrorCodes.Updated, $"Marked {toChange.Count} as {state}."));
+            return Result.Success(toChange.Count, FeedbackSuccesses.ClusterStateSet(toChange.Count, state));
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -293,7 +293,7 @@ public class FeedbackAdminService(IDbContextFactory<ApplicationDbContext> _facto
             context.FeedbackItems.RemoveRange(items);
             await context.SaveChangesAsync();
 
-            return Result.Success(items.Count, new Success(FeedbackErrorCodes.Deleted, $"Deleted {items.Count} feedback items."));
+            return Result.Success(items.Count, FeedbackSuccesses.ClusterDeleted(items.Count));
         }
         catch (DbUpdateConcurrencyException)
         {
