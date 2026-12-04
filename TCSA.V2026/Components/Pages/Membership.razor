@@ -1,9 +1,6 @@
 @page "/membership"
 @page "/vip"
-@using Microsoft.Extensions.Options
-@using TCSA.V2026.Data.Models.Options
 @rendermode RenderMode.InteractiveServer
-@inject IOptions<LinksOptions> LinkOptions
 
 <PageTitle>VIP Membership - The C# Academy</PageTitle>
 
@@ -49,12 +46,12 @@ lex-column flex-grow-1" Elevation="4">
                             </MudList>
                         </MudCardContent>
                         <MudCardActions Class="pa-4">
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Href="@MonthlyEnrollmentUrl">Subscribe Now</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="true">Enrollment Closed</MudButton>
                         </MudCardActions>
                     </MudCard>
                 </MudItem>
             </MudGrid>
-            <MudText Typo="Typo.caption" Align="Align.Center" Class="mt-6">Price in USD. Enrollment and paid course access are hosted on LearnWorlds.</MudText>
+            <MudText Typo="Typo.caption" Align="Align.Center" Class="mt-6">Enrollment is currently closed.</MudText>
         </MudPaper>
     </MudContainer>
 
@@ -73,7 +70,7 @@ lex-column flex-grow-1" Elevation="4">
                                 <MudText Typo="Typo.body2" Align="Align.Center">@course.Description</MudText>
                             </MudCardContent>
                             <MudCardActions Class="pa-4">
-                                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Href="@course.Url" aria-label="@($"View {course.Title} enrollment options")">View Course</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="true">Coming Soon</MudButton>
                             </MudCardActions>
                         </MudCard>
                     </MudItem>
@@ -159,30 +156,24 @@ lex-column flex-grow-1" Elevation="4">
     }
 </style>
 @code {
-    private const string Provider = "https://thecsharpschool.getlearnworlds.com";
-    private string EnrollmentOptions => string.IsNullOrWhiteSpace(LinkOptions.Value.VipMembership)
-        ? Provider + "/subscription/the-c-academy-membership" : LinkOptions.Value.VipMembership;
-
-    private const string MonthlyEnrollmentUrl = Provider + "/payment?product_id=the-c-academy-membership&type=subscription";
-
     private Catalog[] Catalogs => [
         new("membership-tutorials", "VIDEO COURSES", ".NET / C# tutorials", "Build a stronger foundation, then put it to work in real applications.", [
-            new("ASP.NET Core Masterclass: From Fundamentals to Advanced", "Learn full-stack web development with feature-rich ASP.NET Core.", "ASP.NET CORE", "/img/CardImages/vip-aspnetcore.png", "#1c236d", EnrollmentOptions),
-            new("ASP.NET Core Web APIs with Entity Framework", "Learn REST APIs while building an Airport Management System.", "WEB APIs", "/img/CardImages/vip-webapi.png", "#2f6f73", Provider + "/course/aspnet-core-web-apis"),
-            new("Creating a Solid C# Foundation", "Develop a fully functional e-commerce application using C#.", "C# FOUNDATIONS", "/img/CardImages/vip-practical.png", "#832a77", EnrollmentOptions),
-            new("Object Oriented Programming: Crash Course", "Learn the most used programming paradigm in web development.", "OBJECT ORIENTED", "/img/CardImages/vip-oop.png", "#c9436e", EnrollmentOptions),
-            new("Visual Studio Code for C# Crash Course", "Set up your .NET/C# environment and create a small app to see your changes in action.", "VISUAL STUDIO CODE", "/img/CardImages/vip-vsc.png", "#2f6f73", EnrollmentOptions)
+            new("ASP.NET Core Masterclass: From Fundamentals to Advanced", "Learn full-stack web development with feature-rich ASP.NET Core.", "ASP.NET CORE", "/img/CardImages/vip-aspnetcore.png", "#1c236d"),
+            new("ASP.NET Core Web APIs with Entity Framework", "Learn REST APIs while building an Airport Management System.", "WEB APIs", "/img/CardImages/vip-webapi.png", "#2f6f73"),
+            new("Creating a Solid C# Foundation", "Develop a fully functional e-commerce application using C#.", "C# FOUNDATIONS", "/img/CardImages/vip-practical.png", "#832a77"),
+            new("Object Oriented Programming: Crash Course", "Learn the most used programming paradigm in web development.", "OBJECT ORIENTED", "/img/CardImages/vip-oop.png", "#c9436e"),
+            new("Visual Studio Code for C# Crash Course", "Set up your .NET/C# environment and create a small app to see your changes in action.", "VISUAL STUDIO CODE", "/img/CardImages/vip-vsc.png", "#2f6f73")
         ]),
         new("membership-solutions", "GUIDED PROJECT SOLUTIONS", "The C# Academy's solutions", "Follow detailed project walkthroughs and understand how the pieces fit together.", [
-            new("Calculator", "Create a calculator with the help of Microsoft's documentation.", "CALCULATOR", "/img/CardImages/vip-calculator.png", "#832a77", EnrollmentOptions),
-            new("Coding Tracker", "Track the hours you spend learning to code. Learn Dapper and basic object oriented programming.", "CODING TRACKER", "/img/CardImages/vip-codingtracker.png", "#2f6f73", EnrollmentOptions),
-            new("Flashcards", "Work with linked databases using SQL Server and learn to use Data Transfer Objects.", "FLASHCARDS", "/img/CardImages/vip-flashcards.png", "#c9436e", EnrollmentOptions),
-            new("Habit Logger", "Build a habit logger with SQLite and learn to get and validate user input.", "HABIT LOGGER", "/img/CardImages/vip-habitlogger.png", "#2f6f73", EnrollmentOptions),
-            new("Math Game", "Create a math game and reinforce what you've learned in the Foundations area.", "MATH GAME", "/img/CardImages/vip-mathgame.png", "#1c236d", EnrollmentOptions)
+            new("Calculator", "Create a calculator with the help of Microsoft's documentation.", "CALCULATOR", "/img/CardImages/vip-calculator.png", "#832a77"),
+            new("Coding Tracker", "Track the hours you spend learning to code. Learn Dapper and basic object oriented programming.", "CODING TRACKER", "/img/CardImages/vip-codingtracker.png", "#2f6f73"),
+            new("Flashcards", "Work with linked databases using SQL Server and learn to use Data Transfer Objects.", "FLASHCARDS", "/img/CardImages/vip-flashcards.png", "#c9436e"),
+            new("Habit Logger", "Build a habit logger with SQLite and learn to get and validate user input.", "HABIT LOGGER", "/img/CardImages/vip-habitlogger.png", "#2f6f73"),
+            new("Math Game", "Create a math game and reinforce what you've learned in the Foundations area.", "MATH GAME", "/img/CardImages/vip-mathgame.png", "#1c236d")
         ])
     ];
 
-    private sealed record Course(string Title, string Description, string Topic, string Image, string Accent, string Url);
+    private sealed record Course(string Title, string Description, string Topic, string Image, string Accent);
     private sealed record Catalog(string Id, string Label, string Title, string Description, Course[] Courses);
 }
 
