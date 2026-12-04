@@ -103,14 +103,6 @@
                     Statistics
                 </MudNavLink>
             </MudNavGroup>
-            <MudNavLink Href="@LinkOptions.Value.VipMembership"
-                        Match="NavLinkMatch.Prefix"
-                        Target="_blank"
-                        Icon="@Icons.Material.Filled.School"
-                        UserAttributes="@(new() { ["id"] = "nav-vip" })"
-                        IconColor="Color.Primary">
-                VIP Membership
-            </MudNavLink>
             @* <MudNavLink Href="Account/Manage" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Person">@context.User.Identity?.Name</MudNavLink> *@
             <form action="Account/Logout" method="post">
                 <AntiforgeryToken />

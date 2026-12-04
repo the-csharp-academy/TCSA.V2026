@@ -95,11 +95,6 @@ export class OnboardingTour {
                 text: 'Daily coding challenges to sharpen your skills and earn XP.'
             },
             {
-                id: 'nav-vip',
-                title: 'VIP Membership',
-                text: 'Premium membership with extra resources, priority support, and exclusive content.'
-            },
-            {
                 id: 'nav-coffee',
                 title: 'Buy Us A Coffee',
                 text: 'The platform is free and community-run — every contribution helps keep it going.'

@@ -66,7 +66,10 @@ public class GameService(
         try
         {
             await using var context = await factory.CreateDbContextAsync();
-            var gamesQuery = context.Games.AsNoTracking().OrderBy(game => game.Title).ThenBy(game => game.Slug);
+            var gamesQuery = context.Games
+                .AsNoTracking()
+                .OrderBy(game => game.Title)
+                .ThenBy(game => game.Slug);
             var games = await gamesQuery.ToListAsync();
 
             return Result.Success(games);
@@ -84,7 +87,9 @@ public class GameService(
         try
         {
             await using var context = await factory.CreateDbContextAsync();
-            var gameQuery = context.Games.AsNoTracking().Where(game => game.Slug == slug);
+            var gameQuery = context.Games
+                .AsNoTracking()
+                .Where(game => game.Slug == slug);
             var game = await gameQuery.SingleOrDefaultAsync();
 
             if (game is null)
@@ -140,6 +145,7 @@ public class GameService(
                     entry.user.Level,
                     entry.score.BestScore
                 });
+
             var players = await pageQuery.ToListAsync();
             var entries = players.Select((player, index) => new GameLeaderboardEntry
             {
@@ -150,6 +156,7 @@ public class GameService(
                 Score = player.BestScore,
                 Ranking = offset + index + 1
             }).ToList();
+
             var leaderboard = new PaginatedList<GameLeaderboardEntry>(
                 entries, totalItems, selectedPage, PagingConstants.LeaderboardPageSize);
 

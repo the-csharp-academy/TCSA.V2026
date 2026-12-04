@@ -307,10 +307,6 @@ public static class ArticleHelper
                             {
                                 Body = $"Once you finish reading this page, read <a href='/article/20000/user-guide'>The C# Academy Intro Guide</a> for a quick overview of how the academy works. Then, <a target='_blank' href='{discordLink}'>join us on Discord</a> and introduce yourself. If the link doesn’t work, add me using my nickname: <b>pablocappuccino</b>. You can use this website as a reference and source of project ideas, or you can follow our <a target='_blank' href='/dashboard/roadmap'>Roadmap</a>. If you choose to follow the pathway, you can <a href='/Account/Register' target='_blank'>register</a> to track your progress in <a target='_blank' href='/dashboard'>our Dashboard</a>, participate in <a target='_blank' href='/leaderboard'>our Leaderboard</a> and <b>have your code reviewed</b>. When you <a target='_blank' href='/dashboard/profile'>update your profile</a> with your LinkedIn and GitHub accounts, those links will appear on the leaderboard for everyone to see, including potential recruiters. "
                             },
-                            new Paragraph
-                            {
-                                Body = "If you really want to take your learning seriously and keep yourself accountable, we offer a <b>VIP Membership Area</b>, where you can find exclusive tutorials and detailed explanations of our projects (including all the challenges) in our <a target='_blank' href='https://thecsharpschool.getlearnworlds.com/subscription/the-c-academy-membership'>VIP Membership Area</a>. Becoming a VIP doesn't affect your progress in The C# Academy. You'll still get your code reviewed. Everything here is free and will always be free."
-                            }
                         }
                     },
                     new Block
@@ -1845,7 +1841,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>More Than Projects</h3><p><p>More than projects, we also offer Code Challenges, Courses and a VIP Membership/MentorshipFree style projects and VIP Area. And as you go through the Roadmap, you'll notice that some levels have extra requirements, carefully designed to make you a well-rounded developer: Open Source Contributions, Code Reviews, Flagship Project. Let's see what these are about."
+                                Body = "<h3>More Than Projects</h3><p><p>More than projects, we also offer Code Challenges, Courses and Freestyle Projects. And as you go through the Roadmap, you'll notice that some levels have extra requirements, carefully designed to make you a well-rounded developer: Open Source Contributions, Code Reviews, Flagship Project. Let's see what these are about."
                             }
                         }
                     },
@@ -1944,14 +1940,6 @@ git push</code>"
                         ImgUrl = "icons8-artist-100.png",
                         Paragraphs = new List<Paragraph>
                         {
-                            new Paragraph
-                            {
-                                Body = "<h3>VIP Membership</h3> We offer several extra courses in <a href='https://thecsharpschool.getlearnworlds.com/subscription/the-c-academy-membership' target='_blank'>our paid membership</a> for as little as 4.99 USD/Month. With the membership, not only you get extra video tutorials covering hot topics such as Object Oriented Programming, Web APIs and ASP.NET Core, but you also help support the free content to everyone has the opportunity to learn for free."
-                            },
-                            new Paragraph
-                            {
-                                Body = "<h3>VIP Mentorship</h3> We also offer <a href='https://thecsharpschool.getlearnworlds.com/payment?product_id=net-accelerator-mentorship&type=subscription' target='_blank'>1-on-1 mentoring</a> for those who are really serious about learning and want to step up their commitments. The mentorship consists of a weekly meeting where we help you set your goals, review your code closely in pair-programming sections and help you stay accountable."
-                            },
                             new Paragraph
                             {
                                 Body = "<h3>Now roll-up your sleeves, pick the path that fits you best and get work! 💪."
