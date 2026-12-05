@@ -1,5 +1,8 @@
-﻿using TCSA.V2026.Data.DTOs;
-using TCSA.V2026.Data.Enums;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using TCSA.V2026.Data.DTOs;
+using TCSA.V2026.Data.Helpers;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Helpers;
 
@@ -8,58 +11,156 @@ namespace TCSA.V2026.UnitTests.Helpers;
 [TestFixture]
 public class ActivityHelperTests
 {
-    [Test]
-    public void ToDisplay_CopiesRowValues()
+    [SetUp]
+    public void SetUp()
     {
-        var date = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        var row = new ActivityRow
+        var mockConfig = new Mock<IConfiguration>();
+        mockConfig.Setup(c => c["LinkProvider:DiscordLink"]).Returns("https://discord.gg/test");
+
+        ServiceProviderAccessor.ServiceProvider = new ServiceCollection()
+            .AddSingleton(mockConfig.Object)
+            .BuildServiceProvider();
+    }
+
+    [Test]
+    public void ArticlesShouldReturnCorrectActivity()
+    {
+        var user = new ApplicationUser
         {
-            Id = 42,
-            ActivityType = ActivityType.ArticleRead,
-            DateSubmitted = date,
-            Title = "Start Here",
-            Xp = 5,
-            RunningTotal = 126,
-            IsDuplicate = true
+            Id = Guid.NewGuid().ToString(),
+            ExperiencePoints = 126,
+            DashboardProjects = new List<DashboardProject>
+            {
+                new DashboardProject
+                {
+                    ProjectId = (int) ArticleName.StartHere,
+                    IsCompleted = true,
+                },
+                new DashboardProject
+                {
+                    ProjectId = (int) ArticleName.HabitLogger,
+                    IsCompleted = true,
+                },
+                new DashboardProject
+                {
+                    ProjectId = (int) ArticleName.CoursesOopFirst,
+                    IsCompleted = true,
+                }
+            },
+            Issues = new List<CommunityIssue>
+            {
+                new CommunityIssue
+                {
+                    ProjectId = 1000,
+                    ExperiencePoints = 100,
+                    Title = "Test Issue 1"
+                }
+            },
+            UserActivity = new List<AppUserActivity>
+            {
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-7),
+                    ProjectId =  (int) ArticleName.StartHere,
+                    ActivityType = ActivityType.ArticleRead,
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-6),
+                    ProjectId =  (int) ArticleName.HabitLogger,
+                    ActivityType = ActivityType.ProjectSubmitted
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-5),
+                    ProjectId =  (int) ArticleName.HabitLogger,
+                    ActivityType = ActivityType.ProjectCompleted
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-4),
+                    ProjectId =  (int) ArticleName.CoursesOopFirst,
+                    ActivityType = ActivityType.ArticleRead
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-3),
+                    ProjectId =  263,
+                    ActivityType = ActivityType.IssueSubmitted
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-2),
+                    ProjectId =  1000,
+                    ActivityType = ActivityType.ProjectCompleted
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-1),
+                    ProjectId =  (int) ArticleName.MathGame,
+                    ActivityType = ActivityType.CodeReviewCompleted
+                },
+            }
         };
 
-        var actual = ActivityHelper.ToDisplay(row);
+        List<ActivityDisplay> actual = ActivityHelper.GetActivityDisplay(user);
+        //List<ActivityDisplay> expected = new List<ActivityDisplay>
+        //{
+        //    new ActivityDisplay
+        //    {
+        //        ActivityType = ActivityType.ArticleRead
+        //    },
+        //    new ActivityDisplay
+        //    {
+        //        ActivityType = ActivityType.ArticleRead
+        //    }
+        //    new 
+        //};
 
-        Assert.That(actual.ActivityId, Is.EqualTo(42));
-        Assert.That(actual.ActivityType, Is.EqualTo(ActivityType.ArticleRead));
-        Assert.That(actual.Date, Is.EqualTo(date));
-        Assert.That(actual.ExperiencePoints, Is.EqualTo(5));
-        Assert.That(actual.CurrentExperiencePoints, Is.EqualTo(126));
-        Assert.That(actual.IsDuplicate, Is.True);
-    }
-
-    [TestCase(ActivityType.ArticleRead, false, "You read the article <b>T</b>")]
-    [TestCase(ActivityType.ProjectSubmitted, false, "You submitted the project <b>T</b> for review.")]
-    [TestCase(ActivityType.ProjectCompleted, false, "You completed the project <b>T</b>.")]
-    [TestCase(ActivityType.ProjectCompleted, true, "You completed the issue <b>T</b>.")]
-    [TestCase(ActivityType.IssueSubmitted, true, "You submitted the issue <b>T</b>.")]
-    [TestCase(ActivityType.ChallengeCompleted, false, "You completed the challenge <b>T</b>.")]
-    [TestCase(ActivityType.CodeReviewCompleted, false, "You completed a <b>T review.</b>")]
-    public void ToDisplay_BuildsDescriptionForType(ActivityType type, bool isIssue, string expected)
-    {
-        var row = new ActivityRow { ActivityType = type, Title = "T", IsIssue = isIssue };
-
-        Assert.That(ActivityHelper.ToDisplay(row).Description, Is.EqualTo(expected));
-    }
-
-    [Test]
-    public void ToDisplay_NewBelt_UsesStoredLevel()
-    {
-        var row = new ActivityRow { ActivityType = ActivityType.NewBelt, Level = Level.Green };
-
-        Assert.That(ActivityHelper.ToDisplay(row).Description, Is.EqualTo("You achieved Green belt!"));
+        Assert.That(actual[0].CurrentExperiencePoints, Is.EqualTo(126));
+        Assert.That(actual[1].CurrentExperiencePoints, Is.EqualTo(116));
+        Assert.That(actual[2].CurrentExperiencePoints, Is.EqualTo(16));
+        Assert.That(actual[3].CurrentExperiencePoints, Is.EqualTo(16));
+        Assert.That(actual[4].CurrentExperiencePoints, Is.EqualTo(15));
+        Assert.That(actual[5].CurrentExperiencePoints, Is.EqualTo(5));
+        Assert.That(actual[6].CurrentExperiencePoints, Is.EqualTo(5));
     }
 
     [Test]
-    public void ToDisplay_NewBeltWithoutLevel_UsesGenericText()
+    public void FreestyleProject_MultipleCompletions_BothAppearButSecondIsFlaggedAsDuplicateByDescription()
     {
-        var row = new ActivityRow { ActivityType = ActivityType.NewBelt, Level = null };
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid().ToString(),
+            ExperiencePoints = 40,
+            UserActivity = new List<AppUserActivity>
+            {
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-2),
+                    ProjectId = (int) ArticleName.FreestyleProject,
+                    ActivityType = ActivityType.ProjectCompleted,
+                },
+                new AppUserActivity
+                {
+                    DateSubmitted = DateTime.Now.AddDays(-1),
+                    ProjectId = (int) ArticleName.FreestyleProject,
+                    ActivityType = ActivityType.ProjectCompleted,
+                }
+            }
+        };
 
-        Assert.That(ActivityHelper.ToDisplay(row).Description, Is.EqualTo("You achieved a new belt!"));
+        List<ActivityDisplay> actual = ActivityHelper.GetActivityDisplay(user);
+
+        // Both completions must still show up, most recent first (OrderByDescending DateSubmitted).
+        Assert.That(actual.Count, Is.EqualTo(2));
+        Assert.That(actual[0].Description, Does.Contain("Free Style Project"));
+        Assert.That(actual[1].Description, Does.Contain("Free Style Project"));
+
+        // Documents the current false-positive: identical descriptions from repeat Freestyle
+        // completions get flagged as duplicates even though they're legitimate separate submissions.
+        // CheckForDupes iterates newest-first and flags the second (older) occurrence it sees.
+        Assert.That(actual[0].IsDuplicate, Is.False);
+        Assert.That(actual[1].IsDuplicate, Is.True);
     }
 }

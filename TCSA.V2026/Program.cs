@@ -181,13 +181,6 @@ ServiceProviderAccessor.ServiceProvider = app.Services;
 //    await SeedData.Seed(app.Services);
 //}
 
-using (var scope = app.Services.CreateScope())
-{
-    var contextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
-    await using var context = await contextFactory.CreateDbContextAsync();
-    await CurriculumReferenceSync.SyncAsync(context);
-}
-
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
