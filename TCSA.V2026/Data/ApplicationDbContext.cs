@@ -152,6 +152,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Comments>()
             .HasIndex(c => new { c.ArticleId, c.IsReviewed, c.Date });
 
+        modelBuilder.Entity<FeedbackItem>(feedback =>
+        {
+            feedback.Property(f => f.Category).HasConversion<string>().HasMaxLength(30);
+            feedback.Property(f => f.Area).HasConversion<string>().HasMaxLength(30);
+            feedback.Property(f => f.ReviewState).HasConversion<string>().HasMaxLength(30);
+        });
+
         modelBuilder.Entity<FeedbackItem>()
             .HasIndex(f => new { f.CreatedAt, f.Id })
             .IsDescending(true, true);
@@ -186,6 +193,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Survey>()
             .Property(s => s.Status)
+            .HasConversion<string>()
+            .HasMaxLength(30)
             .IsConcurrencyToken();
 
         modelBuilder.Entity<SurveyQuestion>(question =>
