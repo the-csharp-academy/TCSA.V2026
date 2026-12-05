@@ -6,3 +6,11 @@
     border-radius: 4px;
     background: #faf8ef;
 }
+
+.game-play-content {
+    container-type: inline-size;
+}
+
+.game-frame-vegetables {
+    height: min(calc((100cqw - 16px) * 0.625 + 38px), 638px);
+}
