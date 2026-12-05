@@ -32,20 +32,84 @@
         {
             <MudItem xs="12" sm="6" md="4" @key="game.Slug">
                 <a href="@($"/games/{game.Slug}")" class="game-card-link">
-                    <MudPaper Class="pa-3 rounded-lg elevation-3 game-card">
+                    <article class="game-card">
                         <div class="game-preview">
-                            <MudIcon Icon="@Icons.Material.Filled.SportsEsports" Style="font-size: 64px;" />
+                            <MudIcon Icon="@Icons.Material.Filled.SportsEsports" Size="Size.Large" />
+                            @if (!string.IsNullOrWhiteSpace(game.ImageUrl))
+                            {
+                                <img class="game-art" src="@game.ImageUrl" alt="" loading="lazy" decoding="async" />
+                            }
+                            <h2>@game.Title</h2>
                         </div>
-                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Primary" Class="mt-3">@game.Title</MudText>
-                        <MudText Typo="Typo.body2" Class="mt-2">@game.Description</MudText>
-                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Played @game.TimesPlayed.ToString("N0") @(game.TimesPlayed == 1 ? "time" : "times")</MudText>
-                        <MudText Typo="Typo.button" Color="Color.Primary" Class="mt-4">Play game →</MudText>
-                    </MudPaper>
+                        <div class="game-card-details">
+                            <MudText Typo="Typo.body2" Class="mt-2">@game.Description</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Played @game.TimesPlayed.ToString("N0") @(game.TimesPlayed == 1 ? "time" : "times")</MudText>
+                            <MudText Typo="Typo.button" Color="Color.Primary" Class="mt-4">Play game →</MudText>
+                        </div>
+                    </article>
                 </a>
             </MudItem>
         }
     </MudGrid>
 </MudContainer>
+
+<style>
+    .game-card-link {
+        display: block;
+        height: 100%;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 16px;
+    }
+
+    .game-card-link:focus-visible {
+        outline: 3px solid var(--mud-palette-primary);
+        outline-offset: 4px;
+    }
+
+    .game-card {
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--mud-palette-divider);
+        border-radius: inherit;
+        background: var(--mud-palette-surface);
+    }
+
+    .game-card-link:is(:hover, :focus-visible) .game-card {
+        box-shadow: 0 8px 24px rgba(25, 31, 69, 0.2);
+    }
+
+    .game-preview {
+        position: relative;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        color: white;
+        background: linear-gradient(135deg, #254d99, #78366e);
+    }
+
+    .game-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .game-preview h2 {
+        position: absolute;
+        inset: auto 0 0;
+        margin: 0;
+        padding: 2rem 1rem 0.75rem;
+        background: linear-gradient(transparent, rgba(14, 15, 30, 0.92));
+        font-size: 1.25rem;
+    }
+
+    .game-card-details {
+        padding: 0.5rem 1rem 1rem;
+    }
+</style>
 
 @code {
     private const int PageSize = 9;

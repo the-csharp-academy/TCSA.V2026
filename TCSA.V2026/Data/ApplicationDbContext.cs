@@ -34,6 +34,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Game>().Property(game => game.Title).HasMaxLength(200).IsRequired();
         modelBuilder.Entity<Game>().Property(game => game.Description).IsRequired();
         modelBuilder.Entity<Game>().Property(game => game.Url).HasMaxLength(2048).IsRequired();
+        modelBuilder.Entity<Game>().Property(game => game.ImageUrl).HasMaxLength(2048);
         modelBuilder.Entity<Game>().Property(game => game.TimesPlayed).IsConcurrencyToken();
 
         modelBuilder.Entity<GameScore>()
