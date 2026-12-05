@@ -1,12 +1,9 @@
 ﻿@page "/adminactivity/{UserId}"
 @using Microsoft.AspNetCore.Authorization
-@using System.Security.Claims
 @using System.ComponentModel.DataAnnotations
-@using TCSA.V2026.Data.Curriculum
+@using TCSA.V2026.Components.Pages.Dashboard
 @using TCSA.V2026.Data.DTOs
 @using TCSA.V2026.Data.Models
-@using TCSA.V2026.Data.Models.Responses
-@using TCSA.V2026.Components.UI
 @using TCSA.V2026.Helpers
 @using TCSA.V2026.Helpers.Constants
 @using TCSA.V2026.Services
@@ -30,6 +27,7 @@
         <MudSelect T="ActivityType?"
         Label="Filter by Activity Type"
         @bind-Value="SelectedActivityType"
+        @bind-Value:after="OnFilterChanged"
         Class="my-2" Dense="true" Clearable="true">
             <MudSelectItem T="ActivityType?" Value="null">All</MudSelectItem>
             @foreach (var type in Enum.GetValues<ActivityType>())
@@ -116,37 +114,17 @@
     @code {
     [Inject] private NavigationManager Navigation { get; set; }
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
-    [Inject] private IProjectService ProjectService { get; set; }
     [Inject] private IActivityService ActivityService { get; set; }
     [Inject] private IUserService UserService { get; set; }
-    [Inject] protected ICommunityService CommunityService { get; set; }
     [Parameter] public string UserId { get; set; }
 
     private ApplicationUser User { get; set; }
-    private List<ActivityDisplay> AllUserActivity = new();
-    private List<ActivityDisplay> UserActivity => AllUserActivity
-        .Where(x => SelectedActivityType is null || x.ActivityType == SelectedActivityType.Value)
-        .Skip((CurrentPage - 1) * PagingConstants.ActivityPageSize)
-        .Take(PagingConstants.ActivityPageSize).ToList();
-
-    private ActivityType? _selectedActivityType = null;
-    private ActivityType? SelectedActivityType
-    {
-        get => _selectedActivityType;
-        set
-        {
-            if (_selectedActivityType != value)
-            {
-                _selectedActivityType = value;
-                CurrentPage = 1; // Reset to first page when filter changes
-            }
-        }
-    }
+    private List<ActivityDisplay> UserActivity = new();
+    private ActivityType? SelectedActivityType = null;
 
     private bool IsLoading = true;
     private int CurrentPage = 1;
-    private int TotalFilteredActivities => AllUserActivity.Count(x => SelectedActivityType is null || x.ActivityType == SelectedActivityType.Value);
-    private int Pages => (int)Math.Ceiling((double)TotalFilteredActivities / PagingConstants.ActivityPageSize);
+    private int Pages;
     private TimeSpan LoadTime = TimeSpan.Zero;
     private int _boundaryCount = 1;
     private Size _paginationSize = Size.Medium;
@@ -162,12 +140,25 @@
         }
 
         var claims = authSate.User;
-        User = await UserService.GetDetailedUserById(UserId);
-        AllUserActivity = ActivityHelper.GetActivityDisplay(User);
+        User = await UserService.GetUserForDashboard(UserId);
+        await LoadActivityPage();
 
         LoadTime = DateTime.UtcNow - startTime;
 
         IsLoading = false;
+    }
+
+    private async Task LoadActivityPage()
+    {
+        var page = await ActivityService.GetUserActivity(UserId, SelectedActivityType, CurrentPage, PagingConstants.ActivityPageSize);
+        UserActivity = page.Items.Select(ActivityHelper.ToDisplay).ToList();
+        Pages = page.TotalPages;
+    }
+
+    private async Task OnFilterChanged()
+    {
+        CurrentPage = 1;
+        await LoadActivityPage();
     }
 
     private string GetDateCellStyle(ActivityDisplay activity)
@@ -215,12 +206,13 @@
     private async Task HandleDuplicate(int activityId)
     {
         await ActivityService.DeleteDupe(activityId);
-        AllUserActivity = ActivityHelper.GetActivityDisplay(User);
+        await LoadActivityPage();
     }
 
-    private void OnPageChanged(int page)
+    private async Task OnPageChanged(int page)
     {
         CurrentPage = page;
+        await LoadActivityPage();
     }
 
     private void BreakpointChanged(Breakpoint breakpoint)

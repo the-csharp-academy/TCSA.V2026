@@ -24,10 +24,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public virtual DbSet<Badge> Badges { get; set; }
     public virtual DbSet<GameScore> GameScores { get; set; }
     public virtual DbSet<Game> Games { get; set; }
+    public virtual DbSet<CurriculumReference> CurriculumReferences { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<CurriculumReference>().HasKey(cr => cr.Id);
+        modelBuilder.Entity<CurriculumReference>().Property(cr => cr.Id).ValueGeneratedNever();
+        modelBuilder.Entity<CurriculumReference>().Property(cr => cr.Title).HasMaxLength(400).IsRequired();
+        modelBuilder.Entity<CurriculumReference>().Property(cr => cr.ExperiencePoints).IsRequired();
 
         modelBuilder.Entity<Game>().HasKey(game => game.Slug);
         modelBuilder.Entity<Game>().Property(game => game.Slug).HasMaxLength(100);
