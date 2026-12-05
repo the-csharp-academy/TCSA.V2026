@@ -33,19 +33,42 @@
             If the game does not load,
             <a href="@Game.Url" target="_blank" rel="noopener noreferrer">open it in a new tab</a>.
         </MudText>
-        <iframe src="@Game.Url"
-                @ref="gameFrame"
-                title="@Game.Title"
-                class="game-frame @(Game.Slug == "vegetables-collector" ? "game-frame-vegetables" : null)"
-                sandbox="allow-scripts allow-same-origin"
-                referrerpolicy="no-referrer"
-                allowfullscreen>
-        </iframe>
+        <div class="game-frame-viewport">
+            <iframe src="@Game.Url"
+                    @ref="gameFrame"
+                    title="@Game.Title"
+                    class="game-frame @(Game.Slug == "vegetables-collector" ? "game-frame-vegetables" : null)"
+                    sandbox="allow-scripts allow-same-origin"
+                    referrerpolicy="no-referrer"
+                    allowfullscreen>
+            </iframe>
+        </div>
     </MudPaper>
         </div>
     </div>
 
 <style>
+    .game-frame-viewport {
+        container-type: inline-size;
+        overflow-x: auto;
+    }
+
+    .game-frame {
+        display: block;
+        width: 100%;
+        height: 1000px;
+        border: 0;
+        border-radius: 4px;
+        background: #faf8ef;
+    }
+
+    .game-frame-vegetables {
+        width: 960px;
+        height: 680px;
+        margin-inline: auto;
+        zoom: min(1, calc(100cqw / 960px));
+    }
+
     .game-play-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
