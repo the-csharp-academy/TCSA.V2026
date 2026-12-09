@@ -1,5 +1,6 @@
 ﻿using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Options;
 using TCSA.V2026.Data.Models.LanguageModels;
 using TCSA.V2026.Helpers;
 using static System.Net.WebRequestMethods;
@@ -8,16 +9,7 @@ namespace TCSA.V2026.Data.Helpers.ProjectsSubHelpers;
 
 internal static class ReactProjectsHelper
 {
-    private static readonly IConfiguration Configuration;
-    private static readonly string DiscordLink;
-
-    static ReactProjectsHelper()
-    {
-        Configuration = ServiceProviderAccessor.ServiceProvider.GetService<IConfiguration>();
-        DiscordLink = Configuration["LinkProvider:DiscordLink"];
-    }
-
-    internal static List<Project> GetProjects()
+    internal static List<Project> GetProjects(LinksOptions links)
     {
         return new List<Project>
         {
@@ -65,7 +57,7 @@ internal static class ReactProjectsHelper
                     "<a target='_blank' href='https://reactjs.org/docs/getting-started.html'>React Documentation</a>",
                     "<a target='_blank' href='https://www.freecodecamp.org/news/how-to-learn-react-step-by-step/'>Article: Why and how to learn React in 2024?</a>"
                 },
-                ResourcesConclusion = $"Since this is your first React project, make sure you look up everything you don’t know. Try not to let any keyword, method or concept left-behind. This is the moment to build your foundation. And don’t forget to reach out on our <a target='_blank' href='{DiscordLink}'>Discord community</a> if you have questions!\r\n\r\nHere’s my github repository for this project, where you can find branches for each stage of the development of this game. To navigate through the branches, choose from the dropdown as per the picture below: ",
+                ResourcesConclusion = $"Since this is your first React project, make sure you look up everything you don’t know. Try not to let any keyword, method or concept left-behind. This is the moment to build your foundation. And don’t forget to reach out on our <a target='_blank' href='{links.Discord}'>Discord community</a> if you have questions!\r\n\r\nHere’s my github repository for this project, where you can find branches for each stage of the development of this game. To navigate through the branches, choose from the dropdown as per the picture below: ",
                 Tips = new List<string>
                 {
                     "Take your time to study each word in the code. This isn't time to rush, but to learn at a slow pace, with patience.",
