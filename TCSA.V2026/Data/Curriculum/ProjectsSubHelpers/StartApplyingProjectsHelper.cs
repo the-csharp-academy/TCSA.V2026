@@ -66,7 +66,7 @@ internal static class StartApplyingProjectsHelper
                 {
                     "<a target='_blank' href='https://www.hostinger.com/tutorials/web-developer-portfolio'>25 Web Developer Portfolio Examples to Take Inspiration From</a>",
                     "<a target='_blank' href='https://scrimba.com/articles/web-developer-portfolio-inspiration/'>30 inspiring web developer portfolio examples you have never seen before</a>",
-                    "<a target='_blank' href='https://www.youtube.com/watch?v=X6PwyH0thU0'>Portfolio So Good I Hired Him (Youtube)</a>"
+                    "<a target='_blank' href='https://www.csinow.edu/blog/the-importance-of-portfolio-building-for-web-developers/'>The Importance Of Portfolio Building For Web Developers</a>"
                 },
                 Tips = new List<string>
                 {
