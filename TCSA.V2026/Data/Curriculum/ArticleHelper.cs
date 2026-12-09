@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Helpers;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Options;
 using Block = TCSA.V2026.Data.Models.Block;
 
 namespace TCSA.V2026.Data.Curriculum;
@@ -11,8 +13,8 @@ public static class ArticleHelper
 
     private static List<Article> BuildArticles()
     {
-        var configuration = ServiceProviderAccessor.ServiceProvider.GetService<IConfiguration>();
-        var discordLink = configuration["Links:Discord"];
+        var discordLink = ServiceProviderAccessor.ServiceProvider
+            .GetRequiredService<IOptions<LinksOptions>>().Value.Discord;
 
         var articles = new List<Article>
         {

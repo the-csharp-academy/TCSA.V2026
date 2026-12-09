@@ -2,20 +2,13 @@
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.LanguageModels;
+using TCSA.V2026.Data.Models.Options;
 
 namespace TCSA.V2026.Data.Helpers.ProjectsSubHelpers;
 
 internal static class StartApplyingProjectsHelper
 {
-    private static readonly IConfiguration Configuration;
-    private static readonly string DiscordLink;
-
-    static StartApplyingProjectsHelper()
-    {
-        Configuration = ServiceProviderAccessor.ServiceProvider.GetService<IConfiguration>();
-        DiscordLink = Configuration["LinkProvider:DiscordLink"];
-    }
-    internal static List<Project> GetProjects()
+    internal static List<Project> GetProjects(LinksOptions links)
     {
         return new List<Project>
         {
@@ -73,13 +66,14 @@ internal static class StartApplyingProjectsHelper
                 {
                     "<a target='_blank' href='https://www.hostinger.com/tutorials/web-developer-portfolio'>25 Web Developer Portfolio Examples to Take Inspiration From</a>",
                     "<a target='_blank' href='https://scrimba.com/articles/web-developer-portfolio-inspiration/'>30 inspiring web developer portfolio examples you have never seen before</a>",
-                    "<a target='_blank' href='https://www.youtube.com/watch?v=X6PwyH0thU0'>Portfolio So Good I Hired Him (Youtube)</a>"
+                    "<a target='_blank' href='https://www.csinow.edu/blog/the-importance-of-portfolio-building-for-web-developers/'>The Importance Of Portfolio Building For Web Developers</a>"
                 },
                 Tips = new List<string>
                 {
                     "Keep it simple. The best portfolios are the ones with an impressive amount of quality projects, not fancy, flashy, empty ones. Your goal here is to build your portfolio fast and get back to work.",
-                    $"Before publishing your portfolio, make sure it's reviewed by someone in the industry. If you post your work on our <a target='_blank' href='{DiscordLink}'>Discord community</a>, we'll be happy to help.",
-                    "Simple doesn't mean sloppy. Review it dozens of times so there are no misspellings, typos, broken links, non-matching colours, misaligned sections."
+                    $"Before publishing your portfolio, make sure it's reviewed by someone in the industry. If you post your work on our <a target='_blank' href='{links.Discord}'>Discord community</a>, we'll be happy to help.",
+                    "Simple doesn't mean sloppy. Review it dozens of times so there are no misspellings, typos, broken links, non-matching colours, misaligned sections.",
+                    "Consider adding case study subpages for your most important projects. Each one can explain why you built the project, its purpose, the key features, how you worked on it, and the challenges you faced and how you solved them. This shows your design thinking and problem solving, and gives recruiters more than the short summary on your main page."
                 }
             },
              new Project
