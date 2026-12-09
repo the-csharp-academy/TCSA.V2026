@@ -72,7 +72,8 @@ internal static class StartApplyingProjectsHelper
                 {
                     "Keep it simple. The best portfolios are the ones with an impressive amount of quality projects, not fancy, flashy, empty ones. Your goal here is to build your portfolio fast and get back to work.",
                     $"Before publishing your portfolio, make sure it's reviewed by someone in the industry. If you post your work on our <a target='_blank' href='{links.Discord}'>Discord community</a>, we'll be happy to help.",
-                    "Simple doesn't mean sloppy. Review it dozens of times so there are no misspellings, typos, broken links, non-matching colours, misaligned sections."
+                    "Simple doesn't mean sloppy. Review it dozens of times so there are no misspellings, typos, broken links, non-matching colours, misaligned sections.",
+                    "Consider adding case study subpages for your most important projects. Each one can explain why you built the project, its purpose, the key features, how you worked on it, and the challenges you faced and how you solved them. This shows your design thinking and problem solving, and gives recruiters more than the short summary on your main page."
                 }
             },
              new Project
