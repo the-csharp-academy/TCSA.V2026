@@ -18,6 +18,7 @@ using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Options;
 using TCSA.V2026.Filters;
 using TCSA.V2026.Services;
+using TCSA.V2026.Services.Belts;
 using TCSA.V2026.Services.Challenges;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -107,6 +108,9 @@ builder.Services.AddSingleton<ISearchService>(_ =>
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<ICustomEmailSender, EmailSender>();
 builder.Services.AddSingleton<IPeerReviewPublisher, PeerReviewPublisher>();
+builder.Services.AddScoped<IBeltService, BeltService>();
+builder.Services.AddScoped<BeltEvaluationJob>();
+builder.Services.AddScoped<IBeltEvaluationScheduler, BeltEvaluationScheduler>();
 
 builder.Services.AddControllers();
 

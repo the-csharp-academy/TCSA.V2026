@@ -29,6 +29,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<ApplicationUser>().Property(u => u.Level).IsConcurrencyToken();
+
         modelBuilder.Entity<Game>().HasKey(game => game.Slug);
         modelBuilder.Entity<Game>().Property(game => game.Slug).HasMaxLength(100);
         modelBuilder.Entity<Game>().Property(game => game.Title).HasMaxLength(200).IsRequired();
