@@ -4,6 +4,7 @@ using Moq;
 using TCSA.V2026.Data;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Services;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.UnitTests.Services;
 
@@ -12,6 +13,7 @@ public class ProjectServiceResetCourseTests
 {
     private DbContextOptions<ApplicationDbContext> _options = null!;
     private ProjectService _sut = null!;
+    private Mock<IBeltEvaluationScheduler> _scheduler = null!;
 
     [SetUp]
     public void SetUp()
@@ -24,7 +26,8 @@ public class ProjectServiceResetCourseTests
         var factory = new Mock<IDbContextFactory<ApplicationDbContext>>();
         factory.Setup(x => x.CreateDbContext()).Returns(() => new ApplicationDbContext(_options));
         var badgeServiceMock = new Mock<IBadgeService>();
-        _sut = new ProjectService(factory.Object, badgeServiceMock.Object);
+        _scheduler = new Mock<IBeltEvaluationScheduler>();
+        _sut = new ProjectService(factory.Object, badgeServiceMock.Object, _scheduler.Object);
     }
 
     [Test]

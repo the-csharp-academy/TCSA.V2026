@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-using TCSA.V2026.Data.Models;
+﻿using TCSA.V2026.Data.Enums;
 
 namespace TCSA.V2026.Data.DTOs;
 
@@ -13,8 +12,8 @@ public class AdminUserDetailDisplay
     public string GithubUsername { get; set; }
     public string DiscordAlias { get; set; }
     public string Country { get; set; }
-    public string Level { get; set; }
-    public string ExpectedLevel { get; set; }
+    public Level Level { get; set; }
+    public Level ExpectedLevel { get; set; }
     public string EmailConfirmed { get; set; }
     public int ProjectsReviewed { get; set; }
     public int IssuesCompleted { get; set; }

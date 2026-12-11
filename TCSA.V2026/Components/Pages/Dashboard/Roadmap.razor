@@ -90,6 +90,7 @@
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
     [Inject] private NavigationManager NavigationManager { get; set; }
     [Inject] private IUserService UserService { get; set; }
+    [Inject] private IPeerReviewService PeerReviewService { get; set; }
 
     [PersistentState]
     public ApplicationUser? User { get; set; }
@@ -147,9 +148,7 @@
         User ??= await UserService.GetDetailedUserById(UserId);
         CompletedProjects = User.DashboardProjects.Where(p => p.IsCompleted).Select(p => p.ProjectId).ToList();
 
-        ReviewsCount = User.CodeReviewProjects != null
-        ? User.CodeReviewProjects.Where(x => x.DashboardProject.IsCompleted).Count()
-        : 0;
+        ReviewsCount = await PeerReviewService.GetCompletedReviewsCount(UserId);
 
         IssuesCount = User.Issues != null ? User.Issues.Count(x => x.IsClosed) : 0;
 

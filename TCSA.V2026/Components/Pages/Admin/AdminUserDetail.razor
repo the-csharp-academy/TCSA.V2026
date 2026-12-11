@@ -1,15 +1,14 @@
 ﻿@page "/admin/{UserId}"
 
 @using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Identity
 @using TCSA.V2026.Components.UI
 @using TCSA.V2026.Data.Curriculum
 @using TCSA.V2026.Data.DTOs
 @using TCSA.V2026.Data.Enums
 @using TCSA.V2026.Data.Models
-@using TCSA.V2026.Data.Models.Responses
 @using TCSA.V2026.Helpers
 @using TCSA.V2026.Services
+@using TCSA.V2026.Services.Belts
 
 @inject IDialogService DialogService
 
@@ -133,8 +132,12 @@
                         }
 
                     </MudSelect>
-                    <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SubmitLevel">
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SubmitLevel" Class="mr-2">
                         Submit
+                    </MudButton>
+                    <MudButton Color="Color.Secondary" Variant="Variant.Outlined" OnClick="RecalculateBelt"
+                               StartIcon="@Icons.Material.Filled.Refresh">
+                        Recalculate belt
                     </MudButton>
                 </MudItem>
                 <MudItem xs="12" md="4">
@@ -249,6 +252,7 @@
     [Inject] protected ILeaderboardService LeaderboardService { get; set; }
     [Inject] protected IPeerReviewService PeerReviewService { get; set; }
     [Inject] protected ICustomEmailSender EmailSender { get; set; }
+    [Inject] protected IBeltService BeltService { get; set; }
 
     [Inject] private IJSRuntime JS { get; set; }
     [Inject] private ISnackbar Snackbar { get; set; }
@@ -335,9 +339,9 @@
             Email = User.Email ?? string.Empty,
             Country = User.Country,
             ExperiencePoints = User.ExperiencePoints,
-            ExpectedLevel = GetExpectedLevel(),
+            ExpectedLevel = await GetExpectedLevel(),
             ExpectedPoints = pointsBreakdown.Total,
-            Level = User.Level.ToString(),
+            Level = User.Level,
             GithubUsername = User.GithubUsername ?? string.Empty,
             DiscordAlias = User.DiscordAlias ?? string.Empty,
             IssuesCompleted = User.Issues?.Count(x => x.IsClosed) ?? 0,
@@ -346,11 +350,11 @@
         };
     }
 
-    private string GetExpectedLevel()
+    private async Task<Level> GetExpectedLevel()
     {
         var completedProjects = User.DashboardProjects.Where(x => x.IsCompleted).Select(x => x.ProjectId).ToList();
-        var reviews = User.ReviewedProjects;
-        var issues = User.Issues.Count();
+        var reviews = await PeerReviewService.GetCompletedReviewsCount(UserId);
+        var issues = User.Issues.Where(x => x.IsClosed).Count();
 
         return RoadmapHelper.GetExpectedBelt(completedProjects, issues, reviews);
     }
@@ -362,17 +366,31 @@
         if (result.IsSuccess)
         {
             Snackbar.Add("Belt Updated!", Severity.Success);
-
-            var name = string.IsNullOrEmpty(User.FirstName) ? User.GithubUsername : User.FirstName;
-            var body = EmailHelper.GetNewBeltBody(User.FirstName, name ?? string.Empty, SelectedLevel);
-            await EmailSender.SendEmailAsync(User.Email, "You achieved a new belt!", body);
-
             UserDisplay = await GetUserDisplay();
         }
         else
         {
             Snackbar.Add($"Error: {result.Message}", Severity.Error);
         }
+    }
+
+    private async Task RecalculateBelt()
+    {
+        var previousLevel = User.Level;
+        var result = await BeltService.EvaluateBelt(UserId);
+
+        if (result.IsFailure)
+        {
+            Snackbar.Add($"Error: {result.Message}", Severity.Error);
+            return;
+        }
+
+        UserDisplay = await GetUserDisplay();
+
+        if (User.Level != previousLevel)
+            Snackbar.Add($"Belt promoted: {previousLevel} → {User.Level}", Severity.Success);
+        else
+            Snackbar.Add($"No change: student stays at {User.Level}", Severity.Info);
     }
 
     private async Task ProcessRequestChanges(AdminActivity adminActivity)
