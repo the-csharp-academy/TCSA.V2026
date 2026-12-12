@@ -165,6 +165,7 @@ public class PeerReviewService(IDbContextFactory<ApplicationDbContext> _factory,
                     {
                         ProjectId = project.ProjectId,
                         IsCompleted = project.IsCompleted || project.IsArchived,
+                        IsArchived = project.IsArchived,
                         UserName = project.UserName,
                         GithubUrl = project.GithubUrl,
                         DashboardProjectId = project.Id
