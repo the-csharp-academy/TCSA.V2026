@@ -7,6 +7,7 @@ using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Helpers;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.Services;
 
@@ -18,8 +19,12 @@ public interface IPeerReviewService
     Task<Result> AssignUserToCodeReview(string userId, int id);
     Task<Result> ReleaseUserFromCodeReview(string userId, int id);
     Task<Result> MarkCodeReviewAsCompleted(string reviewerId, int dashboardProjectId);
+    Task<int> GetCompletedReviewsCount(string userId, CancellationToken cancellationToken = default);
 }
-public class PeerReviewService(IDbContextFactory<ApplicationDbContext> _factory, IBadgeService _badgeService) : IPeerReviewService
+public class PeerReviewService(
+    IDbContextFactory<ApplicationDbContext> _factory,
+    IBadgeService _badgeService,
+    IBeltEvaluationScheduler _beltEvaluationScheduler) : IPeerReviewService
 {
     public async Task<Result> AssignUserToCodeReview(string userId, int id)
     {
@@ -180,9 +185,17 @@ public class PeerReviewService(IDbContextFactory<ApplicationDbContext> _factory,
         }
     }
 
+    public async Task<int> GetCompletedReviewsCount(string userId, CancellationToken cancellationToken = default)
+    {
+        using var context = _factory.CreateDbContext();
+        return await context.UserActivity
+            .CountAsync(a => a.AppUserId == userId && a.ActivityType == ActivityType.CodeReviewCompleted, cancellationToken);
+    }
+
     public async Task<Result> MarkCodeReviewAsCompleted(string reviewerId, int dashboardProjectId)
     {
         int reviewedProjectsCount;
+        string studentId;
 
         try
         {
@@ -225,11 +238,12 @@ public class PeerReviewService(IDbContextFactory<ApplicationDbContext> _factory,
                     dashboardProject.IsArchived = true;
                 }
 
+                studentId = dashboardProject.AppUserId;
                 context.UserActivity.AddRange(
                     new AppUserActivity
                     {
                         ProjectId = dashboardProject.ProjectId,
-                        AppUserId = dashboardProject.AppUserId,
+                        AppUserId = studentId,
                         DateSubmitted = DateTime.UtcNow,
                         ActivityType = ActivityType.ProjectCompleted
                     },
@@ -275,6 +289,8 @@ public class PeerReviewService(IDbContextFactory<ApplicationDbContext> _factory,
 
         try
         {
+            _beltEvaluationScheduler.ScheduleBeltEvaluation(reviewerId);
+            _beltEvaluationScheduler.ScheduleBeltEvaluation(studentId);
             await _badgeService.AwardReviewBadges(reviewerId, reviewedProjectsCount);
         }
         catch (Exception)

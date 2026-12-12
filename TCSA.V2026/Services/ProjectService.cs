@@ -4,6 +4,7 @@ using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Helpers;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.Services;
 
@@ -23,7 +24,10 @@ public interface IProjectService
 
 }
 
-public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IBadgeService _badgeService) : IProjectService
+public class ProjectService(
+    IDbContextFactory<ApplicationDbContext> _factory,
+    IBadgeService _badgeService,
+    IBeltEvaluationScheduler _beltEvaluationScheduler) : IProjectService
 {
     public async Task<Result> ResetCourse(string userId, Course course)
     {
@@ -130,6 +134,8 @@ public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IB
 
     public async Task<Result> Archive(int dashboardProjectId)
     {
+        string reviewerId;
+
         try
         {
             using (var context = _factory.CreateDbContext())
@@ -159,14 +165,23 @@ public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IB
                 reviewProject.User.ExperiencePoints = reviewProject.User.ExperiencePoints + academyProject.ExperiencePoints;
 
                 await context.SaveChangesAsync();
+                reviewerId = reviewProject.AppUserId;
             }
-
-            return Result.Success();
         }
         catch (Exception ex)
         {
             return Result.Failure(new Error("Project.Unexpected", ex.Message));
         }
+
+        try
+        {
+            _beltEvaluationScheduler.ScheduleBeltEvaluation(reviewerId);
+        }
+        catch (Exception)
+        {
+        }
+
+        return Result.Success();
     }
 
     public async Task<List<int>> GetCompletedProjectsById(string userId)
@@ -244,6 +259,7 @@ public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IB
 
     public async Task<Result> MarkArticleAsRead(int projectId, string userId, CancellationToken cancellationToken = default)
     {
+        var shouldSchedule = false;
         var project = DashboardProjectsHelpers.GetProject(projectId);
 
         try
@@ -274,11 +290,24 @@ public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IB
                 user.ExperiencePoints = user.ExperiencePoints + project.ExperiencePoints;
 
                 await context.SaveChangesAsync(cancellationToken);
+
+                shouldSchedule = RoadmapHelper.IsArticleInRoadmap(projectId);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return Result.Failure(new Error("Article.Unexpected", ex.Message));
+        }
+
+        if (shouldSchedule)
+        {
+            try
+            {
+                _beltEvaluationScheduler.ScheduleBeltEvaluation(userId);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         return Result.Success();
@@ -383,6 +412,8 @@ public class ProjectService(IDbContextFactory<ApplicationDbContext> _factory, IB
 
         try
         {
+            _beltEvaluationScheduler.ScheduleBeltEvaluation(appUserId);
+
             if (isCommunityIssue)
             {
                 await _badgeService.AwardPlatformBuilderBadges(appUserId);

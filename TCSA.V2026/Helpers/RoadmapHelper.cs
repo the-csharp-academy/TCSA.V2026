@@ -104,18 +104,6 @@ public static class RoadmapHelper
         (int) ArticleName.DeployFramework,
     };
 
-    public static readonly int[][] FullStackAreas = {
-        AspNetRequirements,
-        AngularRequirements,
-        ReactRequirements,
-        BlazorRequirements, MauiRequirements
-    };
-
-    public static readonly int[][] AspNetAreas = {
-        AspNetRequirements,
-        BlazorRequirements,
-        MauiRequirements
-    };
     #endregion
 
     public static List<int> completedProjects = new();
@@ -134,16 +122,25 @@ public static class RoadmapHelper
 
     }
 
-    public static string GetExpectedBelt(List<int> completedProjects, int issues, int reviews)
+    public static bool IsArticleInRoadmap(int articleId) => GreenRequirements.Contains(articleId);
+
+    public static Level GetExpectedBelt(List<int> completedProjects, int issues, int reviews)
     {
         var level = Level.White;
 
-        level = GreenRequirements.All(completedProjects.Contains) ? Level.Green : level;
-        level = (level >= Level.Green && OliveGreenRequirements.All(completedProjects.Contains)) ? Level.OliveGreen : level;
-        level = (level >= Level.OliveGreen && YellowRequirements.All(completedProjects.Contains)) ? Level.Yellow : level;
-        level = (level >= Level.Yellow && OrangeRequirements.All(completedProjects.Contains)) ? Level.Orange : level;
+        if (GreenRequirements.All(completedProjects.Contains))
+            level = Level.Green;
 
-        if (level >= Level.Orange
+        if (level == Level.Green && OliveGreenRequirements.All(completedProjects.Contains))
+            level = Level.OliveGreen;
+
+        if (level == Level.OliveGreen && YellowRequirements.All(completedProjects.Contains))
+            level = Level.Yellow;
+
+        if (level == Level.Yellow && OrangeRequirements.All(completedProjects.Contains))
+            level = Level.Orange;
+
+        if (level == Level.Orange
             && RedRequirements.All(completedProjects.Contains)
             && issues >= 1
             && reviews >= 2)
@@ -153,7 +150,7 @@ public static class RoadmapHelper
 
         int fullStackAreas = GetFullStackAreasCompleted(completedProjects).Count;
 
-        if (level >= Level.Red
+        if (level == Level.Red
             && fullStackAreas >= 1
             && issues >= 2
             && reviews >= 4)
@@ -161,7 +158,7 @@ public static class RoadmapHelper
             level = Level.Purple;
         }
 
-        if (level >= Level.Purple
+        if (level == Level.Purple
             && AuthRequirements.All(completedProjects.Contains)
             && issues >= 4
             && reviews >= 7)
@@ -169,7 +166,7 @@ public static class RoadmapHelper
             level = Level.Brown;
         }
 
-        if (level >= Level.Brown
+        if (level == Level.Brown
             && SqlRequirements.All(completedProjects.Contains)
             && completedProjects.Contains(139)
             && issues >= 7
@@ -178,7 +175,7 @@ public static class RoadmapHelper
             level = Level.Grey;
         }
 
-        if (level >= Level.Grey
+        if (level == Level.Grey
             && AzureRequirements.All(completedProjects.Contains)
             && issues >= 10
             && reviews >= 17)
@@ -186,7 +183,7 @@ public static class RoadmapHelper
             level = Level.Blue;
         }
 
-        if (level >= Level.Blue
+        if (level == Level.Blue
             && fullStackAreas >= 2
             && issues >= 15
             && reviews >= 25)
@@ -194,7 +191,7 @@ public static class RoadmapHelper
             level = Level.Black;
         }
 
-        return level.ToString();
+        return level;
     }
 
     public static RoadmapResult GetRoadmap(Level level, List<int> completedProjects, int reviewsCount, int issuesCount)
@@ -392,11 +389,7 @@ public static class RoadmapHelper
         var result = new RoadmapStage();
         result.Class = "custom-color-purple";
 
-        bool isFullStackCompleted =
-            mvcProjects.All(x => completedProjects.Contains(x)) ||
-            reactProjects.All(x => completedProjects.Contains(x)) ||
-            angularProjects.All(x => completedProjects.Contains(x)) ||
-            blazorProjects.All(x => completedProjects.Contains(x));
+        bool isFullStackCompleted = GetFullStackAreasCompleted(completedProjects).Count >= 1;
 
         var tasks = new List<RoadmapTask>();
 
@@ -509,7 +502,7 @@ public static class RoadmapHelper
         {
             IconUrl = FlagshipProject.IconUrl,
             Name = FlagshipProject.Title,
-            IsCompleted = false,
+            IsCompleted = completedProjects.Contains(FlagshipProject.Id),
             Tooltip = "Submit a PR with Readme and Systems Design For Flagship Project"
         });
 

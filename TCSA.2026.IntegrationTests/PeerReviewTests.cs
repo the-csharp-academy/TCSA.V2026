@@ -1,28 +1,46 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Services;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.IntegrationTests;
 
 public class PeerReviewTests : IntegrationTestsBase
 {
-
     private PeerReviewService _service;
     private BadgeService _badgeService;
+    private Mock<IBeltEvaluationScheduler> _scheduler;
 
     [SetUp]
     public void Setup()
     {
         BaseSetup();
         _badgeService = new BadgeService(DbContextFactory, NullLogger<BadgeService>.Instance);
-        _service = new PeerReviewService(DbContextFactory, _badgeService);
+        _scheduler = new Mock<IBeltEvaluationScheduler>();
+        _service = new PeerReviewService(DbContextFactory, _badgeService, _scheduler.Object);
     }
 
     [TearDown]
     public void TearDown()
     {
         BaseTearDown();
+    }
+
+    [Test]
+    public async Task GetCompletedReviewsCount_CountsOnlyCodeReviewActivityRowsOfThatUser()
+    {
+        using var context = DbContextFactory.CreateDbContext();
+        var before = context.UserActivity.Count(x => x.AppUserId == "user1" && x.ActivityType == ActivityType.CodeReviewCompleted);
+        context.UserActivity.Add(new AppUserActivity { AppUserId = "user1", ActivityType = ActivityType.CodeReviewCompleted, DateSubmitted = DateTimeOffset.UtcNow });
+        context.UserActivity.Add(new AppUserActivity { AppUserId = "user1", ActivityType = ActivityType.ProjectCompleted, DateSubmitted = DateTimeOffset.UtcNow });
+        context.UserActivity.Add(new AppUserActivity { AppUserId = "user2", ActivityType = ActivityType.CodeReviewCompleted, DateSubmitted = DateTimeOffset.UtcNow });
+        context.SaveChanges();
+
+        var count = await _service.GetCompletedReviewsCount("user1");
+
+        Assert.That(count, Is.EqualTo(before + 1));
     }
 
     [Test]
@@ -696,5 +714,72 @@ public class PeerReviewTests : IntegrationTestsBase
             (int)BadgeId.TrustedReviewer,
             (int)BadgeId.MasterReviewer
         }));
+    }
+
+    private async Task SeedPendingReview()
+    {
+        using var seedContext = DbContextFactory.CreateDbContext();
+        seedContext.DashboardProjects.Add(new DashboardProject
+        {
+            Id = 1,
+            AppUserId = "user1",
+            ProjectId = (int)ArticleName.Calculator,
+            IsPendingReview = true,
+            GithubUrl = "https://github.com/TheCSharpAcademy/CodeReviews/Calculator"
+        });
+        await seedContext.SaveChangesAsync();
+    }
+
+    [Test]
+    public async Task MarkCodeReviewAsCompleted_SchedulesEvaluationForBothReviewerAndAuthor()
+    {
+        await SeedPendingReview();
+
+        var result = await _service.MarkCodeReviewAsCompleted("user2", 1);
+
+        Assert.That(result.IsSuccess, Is.True);
+        _scheduler.Verify(s => s.ScheduleBeltEvaluation("user2"), Times.Once);
+        _scheduler.Verify(s => s.ScheduleBeltEvaluation("user1"), Times.Once);
+        _scheduler.Verify(s => s.ScheduleBeltEvaluation(It.IsAny<string>()), Times.Exactly(2));
+    }
+
+    [Test]
+    public async Task MarkCodeReviewAsCompleted_ProjectAlreadyCompleted_SchedulesNothing()
+    {
+        await SeedPendingReview();
+        await _service.MarkCodeReviewAsCompleted("user2", 1);
+        _scheduler.Invocations.Clear();
+
+        var result = await _service.MarkCodeReviewAsCompleted("user2", 1);
+
+        Assert.That(result.IsSuccess, Is.False);
+        _scheduler.Verify(s => s.ScheduleBeltEvaluation(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    public async Task MarkCodeReviewAsCompleted_ReviewerNotFound_SchedulesNothing()
+    {
+        await SeedPendingReview();
+
+        var result = await _service.MarkCodeReviewAsCompleted("nobody", 1);
+
+        Assert.That(result.IsSuccess, Is.False);
+        _scheduler.Verify(s => s.ScheduleBeltEvaluation(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    public async Task MarkCodeReviewAsCompleted_WhenSchedulingThrows_StillSucceedsAndCommits()
+    {
+        await SeedPendingReview();
+        _scheduler.Setup(s => s.ScheduleBeltEvaluation("user2")).Throws(new Exception("hangfire down"));
+
+        var result = await _service.MarkCodeReviewAsCompleted("user2", 1);
+
+        using var assertContext = DbContextFactory.CreateDbContext();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(assertContext.DashboardProjects.Single(p => p.Id == 1).IsCompleted, Is.True);
+        }
     }
 }

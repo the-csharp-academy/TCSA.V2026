@@ -1,5 +1,6 @@
 using Moq;
 using TCSA.V2026.Services;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.IntegrationTests;
 
@@ -12,7 +13,7 @@ public class AdminServiceTests : IntegrationTestsBase
     public void Setup()
     {
         BaseSetup();
-        _service = new AdminService(DbContextFactory, new Mock<IDiscordService>().Object);
+        _service = new AdminService(DbContextFactory, new Mock<IBeltService>().Object);
     }
 
     [TearDown]

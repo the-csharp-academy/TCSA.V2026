@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Helpers;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Helpers;
@@ -119,14 +120,14 @@ public class BeltTests
     public void GreenNotCompleteShouldReturnWhite()
     {
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(), 0, 0);
-        Assert.That(result, Is.EqualTo("White"));
+        Assert.That(result, Is.EqualTo(Level.White));
     }
 
     [Test]
     public void GreenCompleteShouldReturnGreen()
     {
         var result = RoadmapHelper.GetExpectedBelt([.. GreenRequirements], 0, 0);
-        Assert.That(result, Is.EqualTo("Green"));
+        Assert.That(result, Is.EqualTo(Level.Green));
     }
 
     [Test]
@@ -136,7 +137,7 @@ public class BeltTests
         (
             [.. GreenRequirements, (int)ArticleName.HabitLogger]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Green"));
+        Assert.That(result, Is.EqualTo(Level.Green));
     }
 
     [Test]
@@ -145,7 +146,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, (int)ArticleName.HabitLogger, (int)ArticleName.CodingTracker]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Green"));
+        Assert.That(result, Is.EqualTo(Level.Green));
     }
 
     [Test]
@@ -154,7 +155,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("OliveGreen"));
+        Assert.That(result, Is.EqualTo(Level.OliveGreen));
     }
 
     [Test]
@@ -163,7 +164,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements, (int)ArticleName.Flashcards]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("OliveGreen"));
+        Assert.That(result, Is.EqualTo(Level.OliveGreen));
     }
 
     [Test]
@@ -172,7 +173,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements, (int)ArticleName.Flashcards, (int)ArticleName.Drinks]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("OliveGreen"));
+        Assert.That(result, Is.EqualTo(Level.OliveGreen));
     }
 
     [Test]
@@ -182,7 +183,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements,
             (int)ArticleName.Flashcards, (int)ArticleName.Drinks, (int)ArticleName.PhoneBook]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("OliveGreen"));
+        Assert.That(result, Is.EqualTo(Level.OliveGreen));
     }
 
     [Test]
@@ -191,7 +192,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Yellow"));
+        Assert.That(result, Is.EqualTo(Level.Yellow));
     }
 
     [Test]
@@ -200,7 +201,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, (int)ArticleName.Ecommerce]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Yellow"));
+        Assert.That(result, Is.EqualTo(Level.Yellow));
     }
 
     [Test]
@@ -210,7 +211,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements,
             (int)ArticleName.Ecommerce, (int) ArticleName.SportsResults]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Yellow"));
+        Assert.That(result, Is.EqualTo(Level.Yellow));
     }
 
     [Test]
@@ -221,7 +222,7 @@ public class BeltTests
             [..GreenRequirements, ..OliveGreenRequirements, ..YellowRequirements,
             (int)ArticleName.Ecommerce, (int)ArticleName.SportsResults, (int)ArticleName.ExcelReader]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Yellow"));
+        Assert.That(result, Is.EqualTo(Level.Yellow));
     }
 
     [Test]
@@ -230,7 +231,7 @@ public class BeltTests
         var result = RoadmapHelper.GetExpectedBelt(new List<int>(
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -240,7 +241,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             (int)ArticleName.Portfolio]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -250,7 +251,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             (int) ArticleName.Resume]
         ), 0, 0);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -260,7 +261,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements]
         ), 0, 1);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -270,7 +271,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements]
         ), 1, 0);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -280,7 +281,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements]
         ), 1, 1);
-        Assert.That(result, Is.EqualTo("Orange"));
+        Assert.That(result, Is.EqualTo(Level.Orange));
     }
 
     [Test]
@@ -290,7 +291,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements]
         ), 1, 2);
-        Assert.That(result, Is.EqualTo("Red"));
+        Assert.That(result, Is.EqualTo(Level.Red));
     }
 
     [Test]
@@ -300,7 +301,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Red"));
+        Assert.That(result, Is.EqualTo(Level.Red));
     }
 
     [Test]
@@ -310,7 +311,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. AspNetRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -320,7 +321,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. AspNetRequirements]
         ), 2, 3);
-        Assert.That(result, Is.EqualTo("Red"));
+        Assert.That(result, Is.EqualTo(Level.Red));
     }
 
     [Test]
@@ -330,7 +331,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. AspNetRequirements]
         ), 1, 4);
-        Assert.That(result, Is.EqualTo("Red"));
+        Assert.That(result, Is.EqualTo(Level.Red));
     }
 
     [Test]
@@ -340,7 +341,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. ReactRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -350,7 +351,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. AngularRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -360,7 +361,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. BlazorRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -370,7 +371,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. MauiRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -385,7 +386,7 @@ public class BeltTests
             (int) ArticleName.TicTacToe, (int) ArticleName.ExternalApi, (int) ArticleName.ShoppingList,
             (int) ArticleName.WaterLogger, (int) ArticleName.Movies, (int)ArticleName.TodoList]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Red"));
+        Assert.That(result, Is.EqualTo(Level.Red));
     }
 
     [Test]
@@ -404,7 +405,7 @@ public class BeltTests
             (int)ArticleName.TicTacToe, (int)ArticleName.ExternalApi, (int)ArticleName.ShoppingList,
             (int)ArticleName.WaterLogger, (int)ArticleName.Movies, (int)ArticleName.TodoList]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("White"));
+        Assert.That(result, Is.EqualTo(Level.White));
     }
 
     [Test]
@@ -423,7 +424,7 @@ public class BeltTests
             (int)ArticleName.TicTacToe, (int)ArticleName.ExternalApi, (int)ArticleName.ShoppingList,
             (int)ArticleName.WaterLogger, (int)ArticleName.Movies, (int)ArticleName.TodoList]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("White"));
+        Assert.That(result, Is.EqualTo(Level.White));
     }
 
     [Test]
@@ -433,7 +434,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. MauiRequirements, .. AuthRequirements]
         ), 2, 4);
-        Assert.That(result, Is.EqualTo("Purple"));
+        Assert.That(result, Is.EqualTo(Level.Purple));
     }
 
     [Test]
@@ -443,7 +444,7 @@ public class BeltTests
             [.. GreenRequirements, .. OliveGreenRequirements, .. YellowRequirements, .. OrangeRequirements,
             .. RedRequirements, .. MauiRequirements, .. AuthRequirements]
         ), 5, 7);
-        Assert.That(result, Is.EqualTo("Brown"));
+        Assert.That(result, Is.EqualTo(Level.Brown));
     }
 
     [Test]
@@ -453,7 +454,7 @@ public class BeltTests
             [..GreenRequirements, ..OliveGreenRequirements, ..YellowRequirements, ..OrangeRequirements,
             ..RedRequirements, ..MauiRequirements, ..AuthRequirements, .. SqlRequirements]
         ), 5, 7);
-        Assert.That(result, Is.EqualTo("Brown"));
+        Assert.That(result, Is.EqualTo(Level.Brown));
     }
 
     [Test]
@@ -463,7 +464,7 @@ public class BeltTests
             [..GreenRequirements, ..OliveGreenRequirements, ..YellowRequirements, ..OrangeRequirements,
             ..RedRequirements, ..MauiRequirements, ..AuthRequirements, .. SqlRequirements]
         ), 7, 12);
-        Assert.That(result, Is.EqualTo("Brown"));
+        Assert.That(result, Is.EqualTo(Level.Brown));
     }
 
     [Test]
@@ -475,7 +476,7 @@ public class BeltTests
             ..RedRequirements, ..MauiRequirements, ..AuthRequirements, ..SqlRequirements,
             (int)ArticleName.Flagship]
         ), 7, 12);
-        Assert.That(result, Is.EqualTo("Grey"));
+        Assert.That(result, Is.EqualTo(Level.Grey));
     }
 
     [Test]
@@ -487,7 +488,7 @@ public class BeltTests
             ..RedRequirements, ..MauiRequirements, ..AuthRequirements, ..SqlRequirements, ..AzureRequirements,
             (int)ArticleName.Flagship]
         ), 7, 12);
-        Assert.That(result, Is.EqualTo("Grey"));
+        Assert.That(result, Is.EqualTo(Level.Grey));
     }
 
     [Test]
@@ -499,7 +500,7 @@ public class BeltTests
             ..RedRequirements, ..MauiRequirements, ..AuthRequirements, ..SqlRequirements, ..AzureRequirements,
             (int)ArticleName.Flagship]
         ), 10, 17);
-        Assert.That(result, Is.EqualTo("Blue"));
+        Assert.That(result, Is.EqualTo(Level.Blue));
     }
 
     [Test]
@@ -512,7 +513,7 @@ public class BeltTests
             ..AzureRequirements,
             (int)ArticleName.Flagship]
         ), 10, 17);
-        Assert.That(result, Is.EqualTo("Blue"));
+        Assert.That(result, Is.EqualTo(Level.Blue));
     }
 
     [Test]
@@ -525,7 +526,69 @@ public class BeltTests
             ..AzureRequirements,
             (int)ArticleName.Flagship]
         ), 15, 25);
-        Assert.That(result, Is.EqualTo("Black"));
+        Assert.That(result, Is.EqualTo(Level.Black));
+    }
+
+    [Test]
+    public void BlackNumbersButMissingEarlierBeltRequirementsStaysAtLowerBelt()
+    {
+        var missingOrange = OrangeRequirements.Except(YellowRequirements).Except(GreenRequirements).Except(OliveGreenRequirements).ToList();
+        var result = RoadmapHelper.GetExpectedBelt(new List<int>
+        (
+            [..GreenRequirements, ..OliveGreenRequirements, ..YellowRequirements,
+            ..RedRequirements.Except(missingOrange), ..MauiRequirements, ..AngularRequirements, ..AuthRequirements, ..SqlRequirements,
+            ..AzureRequirements,
+            (int)ArticleName.Flagship]
+        ), 15, 25);
+        Assert.That(result, Is.EqualTo(Level.Yellow));
+    }
+
+    [Test]
+    public void PurpleRoadmapFullStackTask_CountsMauiAsAFullStackArea()
+    {
+        var stage = RoadmapHelper.GetPurpleBeltTasks(Level.Red, RoadmapHelper.mauiProjects, 0, 0);
+
+        Assert.That(stage.Tasks.Single(t => t.Name == "Complete any Full-stack Area").IsCompleted, Is.True);
+    }
+
+    [Test]
+    public void PurpleRoadmapFullStackTask_IsIncompleteWithoutAFullArea()
+    {
+        var stage = RoadmapHelper.GetPurpleBeltTasks(Level.Red, new List<int>(), 0, 0);
+
+        Assert.That(stage.Tasks.Single(t => t.Name == "Complete any Full-stack Area").IsCompleted, Is.False);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void GreyRoadmapFlagshipTask_ReflectsWhetherTheFlagshipIsCompleted(bool flagshipCompleted)
+    {
+        var completed = flagshipCompleted ? new List<int> { (int)ArticleName.Flagship } : new List<int>();
+
+        var stage = RoadmapHelper.GetGreyBeltTasks(Level.Brown, completed, 0, 0);
+
+        var flagshipTask = stage.Tasks.Single(t => t.Tooltip != null && t.Tooltip.Contains("Flagship"));
+        Assert.That(flagshipTask.IsCompleted, Is.EqualTo(flagshipCompleted));
+    }
+
+    [TestCase(Area.MVC)]
+    [TestCase(Area.React)]
+    [TestCase(Area.Angular)]
+    [TestCase(Area.Blazor)]
+    [TestCase(Area.MAUI)]
+    public void FullStackAreaContainsExactlyTheExpectedProjects(Area area)
+    {
+        var (areaProjects, expectedProjectIds) = area switch
+        {
+            Area.MVC => (RoadmapHelper.mvcProjects, AspNetRequirements),
+            Area.React => (RoadmapHelper.reactProjects, ReactRequirements),
+            Area.Angular => (RoadmapHelper.angularProjects, AngularRequirements),
+            Area.Blazor => (RoadmapHelper.blazorProjects, BlazorRequirements),
+            Area.MAUI => (RoadmapHelper.mauiProjects, MauiRequirements),
+            _ => throw new ArgumentOutOfRangeException(nameof(area))
+        };
+
+        Assert.That(areaProjects, Is.EquivalentTo(expectedProjectIds));
     }
 
     [TestCaseSource(nameof(FullStackAreaTestCases))]

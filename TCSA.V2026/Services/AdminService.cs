@@ -5,6 +5,7 @@ using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Helpers;
+using TCSA.V2026.Services.Belts;
 
 namespace TCSA.V2026.Services;
 
@@ -23,7 +24,7 @@ public interface IAdminService
 
 public class AdminService(
     IDbContextFactory<ApplicationDbContext> _factory,
-    IDiscordService _discordService
+    IBeltService _beltService
     ) : IAdminService
 {
     public async Task<Result> PortData(string originId, string destinationId)
@@ -119,41 +120,8 @@ public class AdminService(
         }
     }
 
-    public async Task<Result> ChangeBelt(string userId, Level newBelt)
-    {
-        try
-        {
-            using (var context = _factory.CreateDbContext())
-            {
-                var user = await context.AspNetUsers.FirstOrDefaultAsync(u => u.Id == userId);
-
-                user.Level = newBelt;
-                user.HasPendingBeltNotification = true;
-
-                await context.UserActivity.AddAsync(new AppUserActivity
-                {
-                    AppUserId = userId,
-                    ProjectId = 0,
-                    ChallengeId = 0,
-                    DateSubmitted = DateTimeOffset.UtcNow,
-                    ActivityType = ActivityType.NewBelt,
-                    Level = newBelt
-                });
-
-                await context.SaveChangesAsync();
-
-                if (user.DiscordAlias != null)
-                {
-                    await _discordService.ChangeDiscordBelt(user.DiscordAlias!, newBelt);
-                }
-            }
-            return Result.Success();
-        }
-        catch (Exception ex)
-        {
-            return Result.Failure(new Error("Admin.Unexpected", ex.Message));
-        }
-    }
+    public Task<Result> ChangeBelt(string userId, Level newBelt)
+        => _beltService.Apply(userId, newBelt, BeltChangeSource.Manual);
 
     public async Task<ApplicationUser> GetUserForAdmin(string id)
     {
