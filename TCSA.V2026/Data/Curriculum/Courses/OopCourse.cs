@@ -61,16 +61,6 @@ public class OopCourse
                             },
                             new Block
                             {
-                                Title = "Video Course",
-                                Paragraphs = new List<Paragraph>
-                                {
-                                    new Paragraph { Body = "We also have a paid video version of this tutorial. You can purchase this course individually:" },
-                                    new Paragraph { Body = RedDotList(
-                                        "Purchase the course <a href='https://thecsharpschool.getlearnworlds.com/payment?product_id=cshasp-object-oriented-programming-crash-course' target='_blank'><b><u>individually for $4.99</u></b></a>.") },
-                                }
-                            },
-                            new Block
-                            {
                                 Title = "Give Feedback",
                                 Paragraphs = new List<Paragraph>
                                 {
@@ -2487,16 +2477,6 @@ public class OopCourse
                                     new Paragraph {
                                        Body = "If you feel confident you've learned a thing or two, we recommend you jump back into our projects and apply the knowledge from this course wherever you can. You can revisit this course at any time. Each time you repeat a course, you'll find that you'll learn something new or see the same topic from a new perspective, <b>no matter how many times you do it</b>." },
                                     new Paragraph { Body = "Remember that this is an introductory course covering commonly used aspects of object-oriented programming. A future advanced course can build on this material once you are comfortable with the concepts introduced here. Stay tuned—and once again, congratulations!" }
-                                }
-                            },
-                            new Block
-                            {
-                                Title = "Video Course",
-                                Paragraphs = new List<Paragraph>
-                                {
-                                    new Paragraph { Body = "We also have a paid video version of this tutorial. You can purchase this course individually:" },
-                                    new Paragraph { Body = RedDotList(
-                                        "Purchase the course <a href='https://thecsharpschool.getlearnworlds.com/payment?product_id=cshasp-object-oriented-programming-crash-course' target='_blank'><b><u>individually for $4.99</u></b></a>.") },
                                 }
                             },
                         }

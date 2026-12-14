@@ -101,14 +101,6 @@ public class WebApiCourse
                                        Body = "At the end of each lesson that contains new code, you'll see a link to the branch in the project's Github repository, containing the code for the current stage of the project." }
                                 }
                             },
-                             new Block
-                            {
-                                Title = "Video Course",
-                                Paragraphs = new List<Paragraph>
-                                {
-                                    new Paragraph { Body = "We also have a paid video version of this tutorial. The video version already contains a part 2, with the intermediate content.:<br><br>\r\nPurchase the course <a href='https://thecsharpschool.getlearnworlds.com/course/aspnet-core-web-apis' target='_blank'>individually for $4.99</a>." }
-                                }
-                            },
                         }
                     },
                     new Article
@@ -1254,14 +1246,6 @@ public class WebApiCourse
                                     new Paragraph {
                                        Body = "You can also revisit this course at any time. Each time you repeat a course, you'll find that you'll learn something new or see the same topic from a new perspective, no matter how many times you do it." },
                                     new Paragraph { Body = "Keep in mind that this is an intro course covering the basics of Web APIs. We're working on an intermediate and an advanced course, covering topics for students that are already very comfortable with the material in this course. Stay tuned and once again, Congratulations!" }
-                                }
-                            },
-                            new Block
-                            {
-                                Title = "Video Course",
-                                Paragraphs = new List<Paragraph>
-                                {
-                                    new Paragraph { Body = "We also have a paid video version of this tutorial. The video version already contains a part 2, with the intermediate content:<br><br>\r\nPurchase the course <a href='https://thecsharpschool.getlearnworlds.com/course/aspnet-core-web-apis' target='_blank'>individually for $4.99</a>." }
                                 }
                             },
                         }

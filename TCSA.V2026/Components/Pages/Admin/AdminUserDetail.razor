@@ -186,12 +186,18 @@
                     <PropertyColumn Property="fa => fa.DisplayTitle" Title="Name" />
                     <TemplateColumn Title="Status">
                         <CellTemplate>
-                            <MudChip T="string" Size="Size.Small" Color="@(context.Item.IsCompleted ? Color.Success : Color.Warning)">
-                                @(context.Item.IsCompleted ? "Completed" : "Pending")
-                            </MudChip>
+                            @if (context.Item.IsArchived)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Default" Icon="@Icons.Material.Filled.Archive">Archived</MudChip>
+                            }
+                            else
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="@(context.Item.IsCompleted ? Color.Success : Color.Warning)">
+                                    @(context.Item.IsCompleted ? "Completed" : "Pending")
+                                </MudChip>
+                            }
                         </CellTemplate>
                     </TemplateColumn>
-                    <PropertyColumn Property="fa => fa.IsArchived" Title="Archived" />
                     <PropertyColumn Property="fa => fa.Date" Title="Date" />
                     <PropertyColumn Property="fa => fa.ChangesRequested" Title="Changes" />
                     <TemplateColumn CellClass="d-flex justify-end" Title="Actions">
@@ -485,6 +491,7 @@
             ProjectType = ProjectType.CodeReview,
             Title = Projects.FirstOrDefault(x => x.Id == i.ProjectId).Title,
             IsCompleted = i.IsCompleted,
+            IsArchived = i.IsArchived,
             GithubUrl = i.GithubUrl
         }).ToList() ?? new();
 

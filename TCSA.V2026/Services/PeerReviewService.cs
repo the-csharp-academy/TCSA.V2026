@@ -170,6 +170,7 @@ public class PeerReviewService(
                     {
                         ProjectId = project.ProjectId,
                         IsCompleted = project.IsCompleted || project.IsArchived,
+                        IsArchived = project.IsArchived,
                         UserName = project.UserName,
                         GithubUrl = project.GithubUrl,
                         DashboardProjectId = project.Id
