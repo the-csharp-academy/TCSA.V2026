@@ -92,9 +92,13 @@ public static class ArticleHelper
                             {
                                 Body = $"That being said, you will have all the support you need to go from beginner to advanced. You’ll never be alone. If you get lost or stuck during your journey, you’ll always find help in our <a target='_blank' href='{discordLink}'>Discord community</a>. We can offer you a clear pathway, feedback on your work and a supportive community. Let's take a look at how."
                             },
-                             new Paragraph
+                            new Paragraph
                             {
-                                Body = $"<b>And yes, the whole thing is free</b>. There are extra resources you can access by becoming a member, but if you never wish to pay a dime, you can complete the entire program and have your code reviewed just like everyone else. No tricks, no gimmicks and no paywalls."
+                                Body = "<b>And yes, the whole thing is free</b>. There are extra resources you can access by becoming a member, but if you never wish to pay a dime, you can complete the entire program and have your code reviewed just like everyone else."
+                            },
+                            new Paragraph
+                            {
+                                Body = "To help keep The C# Academy free, we’re trying a short ad prompt on lessons and articles. After viewing three of those pages, you may be asked to watch an ad to keep reading. Watching it gives you 24 hours of access to lessons and articles without another prompt. You can still use your dashboard, submit projects and get feedback as usual."
                             }
                         }
                     },

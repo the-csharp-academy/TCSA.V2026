@@ -11,7 +11,7 @@
                 <MudItem xs="12" md="6" Class="d-flex flex-column justify-center">
                     <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined" Class="mb-4 membership-chip">VIP Membership</MudChip>
                     <MudText Typo="Typo.h2" HtmlTag="h1" Class="membership-title">The C# Academy Membership</MudText>
-                    <MudText Typo="Typo.body1" Class="mt-4 membership-subtitle">Learn .NET and C# in depth with video tutorials, project solutions, and 1-on-1 mentorship.</MudText>
+                    <MudText Typo="Typo.body1" Class="mt-4 membership-subtitle">Learn .NET and C# in depth with project solutions and 1-on-1 mentorship.</MudText>
                     <MudStack Row="true" Spacing="3" Class="mt-8">
                         <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Large" StartIcon="@Icons.Material.Filled.School" Href="/membership#membership-plans" Class="membership-subscribe-btn">View Membership</MudButton>
                     </MudStack>
@@ -28,7 +28,7 @@
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-15 mb-10">
         <MudPaper id="membership-plans" Class="pa-8 membership-plans" Elevation="6">
             <MudText Typo="Typo.h4" HtmlTag="h2" Align="Align.Center" Class="mb-2 membership-heading">VIP Membership</MudText>
-            <MudText Typo="Typo.body1" Align="Align.Center" Class="mb-8 membership-muted">All courses and personal support in one membership.</MudText>
+            <MudText Typo="Typo.body1" Align="Align.Center" Class="mb-8 membership-muted">Personal support as you work through the Academy’s projects.</MudText>
             <MudGrid Spacing="3" Justify="Justify.Center">
                 <MudItem xs="12" sm="8" md="6" lg="5" Class="d-flex">
                     <MudCard Class="membership-card d-flex fre
@@ -39,7 +39,6 @@ lex-column flex-grow-1" Elevation="4">
                             <MudText Typo="Typo.body2" Align="Align.Center" Class="mb-4">per month</MudText>
                             <MudDivider Class="mb-4" />
                             <MudList T="string" Dense="true">
-                                <MudListItem Icon="@Icons.Material.Filled.Check" IconColor="Color.Success">All courses</MudListItem>
                                 <MudListItem Icon="@Icons.Material.Filled.Check" IconColor="Color.Success">1 Pair Programming Review per month</MudListItem>
                                 <MudListItem Icon="@Icons.Material.Filled.Check" IconColor="Color.Success">1 Mentorship session</MudListItem>
                                 <MudListItem Icon="@Icons.Material.Filled.Check" IconColor="Color.Success">Exclusive Discord Channel</MudListItem>
@@ -148,7 +147,7 @@ lex-column flex-grow-1" Elevation="4">
     .membership-page .membership-course-title { font-size: 1.35rem; font-weight: 600; }
     .membership-page .membership-heading { font-weight: 600; }
     .membership-page .membership-muted { color: var(--mud-palette-text-secondary); }
-    #membership-plans, #membership-tutorials, #membership-solutions { scroll-margin-top: 90px; }
+    #membership-plans, #membership-solutions { scroll-margin-top: 90px; }
     @@media (max-width: 600px) {
         .membership-page .membership-hero { padding: 32px 24px !important; }
         .membership-page .membership-title { font-size: 2rem; }
@@ -157,13 +156,6 @@ lex-column flex-grow-1" Elevation="4">
 </style>
 @code {
     private Catalog[] Catalogs => [
-        new("membership-tutorials", "VIDEO COURSES", ".NET / C# tutorials", "Build a stronger foundation, then put it to work in real applications.", [
-            new("ASP.NET Core Masterclass: From Fundamentals to Advanced", "Learn full-stack web development with feature-rich ASP.NET Core.", "ASP.NET CORE", "/img/CardImages/vip-aspnetcore.png", "#1c236d"),
-            new("ASP.NET Core Web APIs with Entity Framework", "Learn REST APIs while building an Airport Management System.", "WEB APIs", "/img/CardImages/vip-webapi.png", "#2f6f73"),
-            new("Creating a Solid C# Foundation", "Develop a fully functional e-commerce application using C#.", "C# FOUNDATIONS", "/img/CardImages/vip-practical.png", "#832a77"),
-            new("Object Oriented Programming: Crash Course", "Learn the most used programming paradigm in web development.", "OBJECT ORIENTED", "/img/CardImages/vip-oop.png", "#c9436e"),
-            new("Visual Studio Code for C# Crash Course", "Set up your .NET/C# environment and create a small app to see your changes in action.", "VISUAL STUDIO CODE", "/img/CardImages/vip-vsc.png", "#2f6f73")
-        ]),
         new("membership-solutions", "GUIDED PROJECT SOLUTIONS", "The C# Academy's solutions", "Follow detailed project walkthroughs and understand how the pieces fit together.", [
             new("Calculator", "Create a calculator with the help of Microsoft's documentation.", "CALCULATOR", "/img/CardImages/vip-calculator.png", "#832a77"),
             new("Coding Tracker", "Track the hours you spend learning to code. Learn Dapper and basic object oriented programming.", "CODING TRACKER", "/img/CardImages/vip-codingtracker.png", "#2f6f73"),
