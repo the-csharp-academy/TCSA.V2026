@@ -2,10 +2,6 @@ namespace TCSA.V2026.Helpers.Constants;
 
 public static class SurveyErrorCodes
 {
-    public const string Created = "Survey.Created";
-    public const string Activated = "Survey.Activated";
-    public const string Deactivated = "Survey.Deactivated";
-    public const string Deleted = "Survey.Deleted";
     public const string NotFound = "Survey.NotFound";
     public const string TitleRequired = "Survey.TitleRequired";
     public const string TitleTooLong = "Survey.TitleTooLong";
@@ -22,8 +18,6 @@ public static class SurveyErrorCodes
     public const string DeleteActive = "Survey.DeleteActive";
     public const string Conflict = "Survey.Conflict";
     public const string Unexpected = "Survey.Unexpected";
-    public const string Submitted = "Survey.Submitted";
-    public const string Refused = "Survey.Refused";
     public const string Unavailable = "Survey.Unavailable";
     public const string AlreadySubmitted = "Survey.AlreadySubmitted";
     public const string AlreadyRefused = "Survey.AlreadyRefused";

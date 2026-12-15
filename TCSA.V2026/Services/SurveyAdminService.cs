@@ -45,7 +45,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             context.Surveys.Add(survey);
             await context.SaveChangesAsync();
 
-            return Result.Success(survey.Id, new Success(SurveyErrorCodes.Created, "Survey saved as a draft."));
+            return Result.Success(survey.Id, SurveySuccesses.DraftSaved);
         }
         catch (Exception ex)
         {
@@ -104,7 +104,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             survey.Status = SurveyStatus.Active;
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Activated, "Survey activated. It is now available to every user."));
+            return Result.Success(SurveySuccesses.Activated);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -137,7 +137,7 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
             survey.Status = SurveyStatus.Inactive;
             await context.SaveChangesAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Deactivated, "Survey deactivated. Its responses are kept."));
+            return Result.Success(SurveySuccesses.Deactivated);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -156,40 +156,43 @@ public class SurveyAdminService(IDbContextFactory<ApplicationDbContext> _factory
         {
             using var context = _factory.CreateDbContext();
 
-            var survey = await context.Surveys
-                .Include(s => s.Questions).ThenInclude(q => ((ChoiceQuestion)q).Options)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var status = await context.Surveys
+                .Where(s => s.Id == id)
+                .Select(s => (SurveyStatus?)s.Status)
+                .FirstOrDefaultAsync();
 
-            if (survey is null)
+            if (status is null)
             {
                 return Result.Failure(SurveyErrors.NotFound);
             }
 
-            if (survey.Status == SurveyStatus.Active)
+            if (status == SurveyStatus.Active)
             {
                 return Result.Failure(SurveyErrors.DeleteActive);
             }
 
-            var responses = await context.SurveyResponses
-                .Include(r => r.Answers).ThenInclude(a => ((ChoiceAnswer)a).SelectedOptions)
-                .Where(r => r.SurveyId == id)
-                .ToListAsync();
-            var answers = responses.SelectMany(r => r.Answers).ToList();
+            await using var transaction = await context.Database.BeginTransactionAsync();
 
-            context.SurveyAnswerOptions.RemoveRange(answers.OfType<ChoiceAnswer>().SelectMany(a => a.SelectedOptions));
-            context.SurveyAnswers.RemoveRange(answers);
-            context.SurveyResponses.RemoveRange(responses);
-            context.SurveyRefusals.RemoveRange(await context.SurveyRefusals.Where(r => r.SurveyId == id).ToListAsync());
-            context.SurveyOptions.RemoveRange(survey.Questions.OfType<ChoiceQuestion>().SelectMany(q => q.Options));
-            context.SurveyQuestions.RemoveRange(survey.Questions);
-            context.Surveys.Remove(survey);
-            await context.SaveChangesAsync();
+            await context.SurveyAnswerOptions.Where(o => o.Answer.Response.SurveyId == id).ExecuteDeleteAsync();
+            await context.SurveyAnswers.Where(a => a.Response.SurveyId == id).ExecuteDeleteAsync();
+            await context.SurveyResponses.Where(r => r.SurveyId == id).ExecuteDeleteAsync();
+            await context.SurveyRefusals.Where(r => r.SurveyId == id).ExecuteDeleteAsync();
+            await context.SurveyOptions.Where(o => o.Question.SurveyId == id).ExecuteDeleteAsync();
+            await context.SurveyQuestions.Where(q => q.SurveyId == id).ExecuteDeleteAsync();
 
-            return Result.Success(new Success(SurveyErrorCodes.Deleted, "Survey deleted."));
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return Result.Failure(SurveyErrors.Conflict);
+            var deleted = await context.Surveys
+                .Where(s => s.Id == id && s.Status != SurveyStatus.Active)
+                .ExecuteDeleteAsync();
+
+            if (deleted == 0)
+            {
+                await transaction.RollbackAsync();
+                return Result.Failure(SurveyErrors.Conflict);
+            }
+
+            await transaction.CommitAsync();
+
+            return Result.Success(SurveySuccesses.Deleted);
         }
         catch (Exception ex)
         {

@@ -78,7 +78,7 @@ public class SurveyService(IDbContextFactory<ApplicationDbContext> _factory, ILo
                 return Result.Failure(earlier);
             }
 
-            var invalid = ValidateAndBuildAnswers(survey, submission, out var answers);
+            var invalid = SurveySubmissionValidator.Validate(survey, submission);
             if (invalid is not null)
             {
                 return Result.Failure(invalid);
@@ -89,7 +89,7 @@ public class SurveyService(IDbContextFactory<ApplicationDbContext> _factory, ILo
                 SurveyId = survey.Id,
                 AppUserId = userId,
                 SubmittedAt = DateTimeOffset.UtcNow,
-                Answers = answers
+                Answers = BuildAnswers(survey, submission)
             });
 
             try
@@ -107,7 +107,7 @@ public class SurveyService(IDbContextFactory<ApplicationDbContext> _factory, ILo
                 throw;
             }
 
-            return Result.Success(new Success(SurveyErrorCodes.Submitted, "Thanks for your feedback!"));
+            return Result.Success(SurveySuccesses.Submitted);
         }
         catch (Exception ex)
         {
@@ -161,7 +161,7 @@ public class SurveyService(IDbContextFactory<ApplicationDbContext> _factory, ILo
                 throw;
             }
 
-            return Result.Success(new Success(SurveyErrorCodes.Refused, "You won't see this survey again."));
+            return Result.Success(SurveySuccesses.Refused);
         }
         catch (Exception ex)
         {
@@ -191,48 +191,21 @@ public class SurveyService(IDbContextFactory<ApplicationDbContext> _factory, ILo
         return null;
     }
 
-    private static Error? ValidateAndBuildAnswers(Survey survey, SurveySubmissionDto submission, out List<SurveyAnswer> answers)
+    private static List<SurveyAnswer> BuildAnswers(Survey survey, SurveySubmissionDto submission)
     {
-        answers = [];
-        var given = submission.Answers ?? [];
-        var questionIds = survey.Questions.Select(q => q.Id).ToHashSet();
-
-        if (given.Any(a => !questionIds.Contains(a.QuestionId)))
-        {
-            return SurveyErrors.UnknownQuestion;
-        }
-
-        if (given.GroupBy(a => a.QuestionId).Any(g => g.Count() > 1))
-        {
-            return SurveyErrors.DuplicateAnswer;
-        }
-
-        var byQuestion = given.ToDictionary(a => a.QuestionId);
+        var byQuestion = (submission.Answers ?? []).ToDictionary(a => a.QuestionId);
+        var answers = new List<SurveyAnswer>();
 
         foreach (var question in survey.Questions.OrderBy(q => q.Order))
         {
-            var definition = SurveyQuestionRegistry.Get(question.Type);
             var answer = byQuestion.GetValueOrDefault(question.Id);
 
-            if (!SurveyQuestionRegistry.IsAnswered(question.Type, answer))
+            if (SurveyQuestionRegistry.IsAnswered(question.Type, answer))
             {
-                if (question.IsRequired)
-                {
-                    return SurveyErrors.RequiredAnswerMissing(question.Text);
-                }
-
-                continue;
+                answers.Add(SurveyQuestionRegistry.Get(question.Type).CreateAnswer(question, answer));
             }
-
-            var invalid = definition.ValidateAnswer(question, answer);
-            if (invalid is not null)
-            {
-                return invalid;
-            }
-
-            answers.Add(definition.CreateAnswer(question, answer));
         }
 
-        return null;
+        return answers;
     }
 }

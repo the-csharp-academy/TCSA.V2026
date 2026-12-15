@@ -5,7 +5,6 @@ using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Helpers;
 using TCSA.V2026.Helpers.Constants;
-using TCSA.V2026.Helpers.SurveyQuestions;
 
 namespace TCSA.V2026.Services;
 
@@ -42,54 +41,9 @@ public class SurveyResultsService(IDbContextFactory<ApplicationDbContext> _facto
 
         await Task.WhenAll(responseCountTask, answerCountsTask, ratingsTask, yesNosTask, optionsTask);
 
-        var questions = survey.Questions.OrderBy(q => q.Order).Select(question =>
-        {
-            var answerCount = answerCountsTask.Result.GetValueOrDefault(question.Id);
-            var result = new QuestionResultDto
-            {
-                QuestionId = question.Id,
-                Text = question.Text,
-                Type = question.Type,
-                IsRequired = question.IsRequired,
-                AnswerCount = answerCount
-            };
+        var counts = new SurveyAnswerCounts(answerCountsTask.Result, ratingsTask.Result, yesNosTask.Result, optionsTask.Result);
 
-            switch (question)
-            {
-                case RatingQuestion:
-                    var byRating = ratingsTask.Result.GetValueOrDefault(question.Id) ?? [];
-                    result.Buckets = [.. Enumerable.Range(SurveyLimits.MinRating, SurveyLimits.MaxRating - SurveyLimits.MinRating + 1)
-                        .Select(rating => Bucket(rating.ToString(), byRating.GetValueOrDefault(rating), answerCount))];
-                    result.Average = answerCount == 0 ? null : (double)byRating.Sum(r => r.Key * r.Value) / answerCount;
-                    break;
-
-                case YesNoQuestion:
-                    var byAnswer = yesNosTask.Result.GetValueOrDefault(question.Id) ?? [];
-                    result.Buckets =
-                    [
-                        Bucket("Yes", byAnswer.GetValueOrDefault(true), answerCount),
-                        Bucket("No", byAnswer.GetValueOrDefault(false), answerCount)
-                    ];
-                    break;
-
-                case ChoiceQuestion choice:
-                    result.Buckets = [.. choice.Options.OrderBy(o => o.Order)
-                        .Select(o => Bucket(o.Text, optionsTask.Result.GetValueOrDefault(o.Id), answerCount))];
-                    break;
-            }
-
-            return result;
-        });
-
-        return new SurveyResultsDto
-        {
-            Id = survey.Id,
-            Title = survey.Title,
-            Description = survey.Description,
-            Status = survey.Status,
-            ResponseCount = responseCountTask.Result,
-            Questions = [.. questions]
-        };
+        return survey.ToResultsDto(responseCountTask.Result, counts);
     }
 
     public async Task<PaginatedList<FreeTextResultDto>> GetFreeTextAnswers(int questionId, int pageNumber)
@@ -109,15 +63,7 @@ public class SurveyResultsService(IDbContextFactory<ApplicationDbContext> _facto
             .ThenByDescending(a => a.Id)
             .Skip((page - 1) * PagingConstants.SurveyFreeTextPageSize)
             .Take(PagingConstants.SurveyFreeTextPageSize)
-            .Select(a => new FreeTextResultDto
-            {
-                ResponseId = a.SurveyResponseId,
-                UserId = a.Response.AppUserId,
-                UserName = a.Response.AppUser.UserName ?? string.Empty,
-                UserDisplayName = a.Response.AppUser.DisplayName,
-                Text = a.Text,
-                SubmittedAt = a.Response.SubmittedAt
-            })
+            .ToResultDto()
             .ToListAsync();
 
         return new PaginatedList<FreeTextResultDto>(items, total, page, PagingConstants.SurveyFreeTextPageSize);
@@ -139,15 +85,7 @@ public class SurveyResultsService(IDbContextFactory<ApplicationDbContext> _facto
             .ThenByDescending(r => r.Id)
             .Skip((page - 1) * PagingConstants.SurveyRespondentsPageSize)
             .Take(PagingConstants.SurveyRespondentsPageSize)
-            .Select(r => new SurveyRespondentDto
-            {
-                ResponseId = r.Id,
-                UserId = r.AppUserId,
-                UserName = r.AppUser.UserName ?? string.Empty,
-                UserDisplayName = r.AppUser.DisplayName,
-                Email = r.AppUser.Email ?? string.Empty,
-                SubmittedAt = r.SubmittedAt
-            })
+            .ToRespondentDto()
             .ToListAsync();
 
         return new PaginatedList<SurveyRespondentDto>(items, total, page, PagingConstants.SurveyRespondentsPageSize);
@@ -173,38 +111,8 @@ public class SurveyResultsService(IDbContextFactory<ApplicationDbContext> _facto
             .Include(s => s.Questions).ThenInclude(q => ((ChoiceQuestion)q).Options)
             .FirstAsync(s => s.Id == response.SurveyId);
 
-        var byQuestion = response.Answers.ToDictionary(a => a.SurveyQuestionId);
-
-        return new RespondentAnswersDto
-        {
-            Respondent = new SurveyRespondentDto
-            {
-                ResponseId = response.Id,
-                UserId = response.AppUserId,
-                UserName = response.AppUser.UserName ?? string.Empty,
-                UserDisplayName = response.AppUser.DisplayName,
-                Email = response.AppUser.Email ?? string.Empty,
-                SubmittedAt = response.SubmittedAt
-            },
-            Answers = [.. survey.ToDto().Questions.Select(question => new RespondentAnswerDto
-            {
-                QuestionId = question.Id,
-                QuestionText = question.Text,
-                Type = question.Type,
-                IsRequired = question.IsRequired,
-                Answer = byQuestion.TryGetValue(question.Id, out var answer)
-                    ? SurveyQuestionRegistry.Get(question.Type).DescribeAnswer(question, answer.ToDto())
-                    : null
-            })]
-        };
+        return response.ToRespondentAnswersDto(survey);
     }
-
-    private static ResultBucketDto Bucket(string label, int count, int answerCount) => new()
-    {
-        Label = label,
-        Count = count,
-        Percentage = answerCount == 0 ? 0 : count * 100.0 / answerCount
-    };
 
     private async Task<Dictionary<int, int>> CountAnswersPerQuestion(int surveyId)
     {
