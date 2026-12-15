@@ -5,7 +5,9 @@ using Moq;
 using TCSA.V2026.Data;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Helpers;
+using Microsoft.Extensions.Options;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Options;
 
 namespace TCSA.V2026.IntegrationTests;
 
@@ -17,11 +19,8 @@ public class IntegrationTestsBase
     [SetUp]
     public virtual void BaseSetup()
     {
-        var mockConfig = new Mock<IConfiguration>();
-        mockConfig.Setup(c => c["LinkProvider:DiscordLink"]).Returns("https://discord.gg/test");
-
         ServiceProvider = new ServiceCollection()
-            .AddSingleton(mockConfig.Object)
+            .AddSingleton<IOptions<LinksOptions>>(Options.Create(new LinksOptions { Discord = "https://discord.gg/test" }))
             .BuildServiceProvider();
 
         ServiceProviderAccessor.ServiceProvider = ServiceProvider;

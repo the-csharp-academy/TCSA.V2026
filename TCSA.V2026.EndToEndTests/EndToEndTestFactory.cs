@@ -19,7 +19,7 @@ public class EndToEndTestFactory : WebApplicationFactory<Program>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["LinkProvider:DiscordLink"] = "https://discord.gg/test"
+                ["Links:Discord"] = "https://discord.gg/test"
             });
         });
 
