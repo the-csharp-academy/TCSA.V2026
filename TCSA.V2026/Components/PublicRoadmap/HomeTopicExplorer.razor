@@ -1,0 +1,236 @@
+@using TCSA.V2026.Data.DTOs
+@using TCSA.V2026.Data.Models
+@inject NavigationManager Navigation
+
+<section class="te" aria-labelledby="te-title">
+    <h2 id="te-title" class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
+        style="font-weight: 500;">
+        Explore topics and projects
+    </h2>
+    <p class="te-sub">Browse introductory articles and projects by topic. Follow the belts from the beginning, or explore a topic that matches what you want to learn next.</p>
+
+    <div class="te-select-wrap">
+        <label for="te-select">Topic</label>
+        <select id="te-select" @onchange="OnSelect">
+            @for (int i = 0; i < Topics.Count; i++)
+            {
+                <option value="@i" selected="@(i == selected)">@Topics[i].Title (@Topics[i].Count)</option>
+            }
+        </select>
+    </div>
+
+    <div class="te-chips" role="tablist" aria-label="Topics" @onkeydown="OnKey">
+        @for (int i = 0; i < Topics.Count; i++)
+        {
+            var idx = i;
+            var t = Topics[i];
+            <button type="button" role="tab" id="@($"te-tab-{idx}")" aria-controls="@($"te-panel-{idx}")"
+                    aria-selected="@(idx == selected ? "true" : "false")" tabindex="@(idx == selected ? 0 : -1)"
+                    class="te-chip @(idx == selected ? "is-active" : "")" @onclick="() => selected = idx" @ref="chipRefs[idx]">
+                @t.Title
+                <span class="te-count">@t.Count</span>
+            </button>
+        }
+    </div>
+
+    @for (int i = 0; i < Topics.Count; i++)
+    {
+        var idx = i;
+        var t = Topics[i];
+        <div role="tabpanel" id="@($"te-panel-{idx}")" aria-labelledby="@($"te-tab-{idx}")" hidden="@(idx != selected)" class="te-panel">
+            <p class="te-desc">@t.Description</p>
+            <div class="cards-grid">
+                @foreach (var a in t.Items)
+                {
+                    <div class="card-item">
+                        <div class="clickable-card" role="link" tabindex="0"
+                             @onclick="() => Go(a, t.IsProject)" @onkeydown="e => OnCardKey(e, a, t.IsProject)">
+                            <MudCard Style="height: 100%;" Elevation="4" Class="hover-expand home-card">
+                                <MudCardContent Class="d-flex justify-center mt-4 flex-grow-0">
+                                    <MudImage Src="@($"img/icons/{a.IconUrl}")" Alt="" Style="width: 100px; height: 100px; object-fit: cover;" />
+                                </MudCardContent>
+                                <MudCardContent Class="mb-5">
+                                    <h3 class="mud-typography-h5 mud-primary-text mud-typography-align-center mb-3">@a.Title</h3>
+                                    <MudText Class="mb-10" Typo="Typo.body2">@a.Description</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public List<Article> Articles { get; set; } = new();
+    [Parameter, EditorRequired] public List<Project> Projects { get; set; } = new();
+    [Parameter, EditorRequired] public List<IndexAreaInfo> Areas { get; set; } = new();
+
+    private record Topic(string Title, string Description, List<Article> Items, bool IsProject)
+    {
+        public int Count => Items.Count;
+    }
+
+    private List<Topic> Topics = new();
+    private int selected;
+    private ElementReference[] chipRefs = new ElementReference[32];
+
+    protected override void OnParametersSet()
+    {
+        var topics = new List<Topic>
+        {
+            new("Start here", "Read these first. They cover everything you need to prepare for your C# journey.",
+                Articles.Where(x => x.Area == Area.StartHere && x.Id != 9).ToList(), false),
+            new("Console apps", "Your first real projects, built in the console.",
+                Projects.Where(x => x.Area == Area.Console && x.Id != 52 && x.Id != 75).Cast<Article>().ToList(), true),
+        };
+
+        topics.AddRange(Areas.Where(a => a.Projects.Count > 0)
+            .Select(a => new Topic(a.Title, a.Description, a.Projects.Cast<Article>().ToList(), true)));
+
+        Topics = topics;
+        if (selected >= Topics.Count) selected = 0;
+    }
+
+    private void OnSelect(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var i) && i >= 0 && i < Topics.Count) selected = i;
+    }
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        int? next = e.Key switch
+        {
+            "ArrowRight" => (selected + 1) % Topics.Count,
+            "ArrowLeft" => (selected - 1 + Topics.Count) % Topics.Count,
+            "Home" => 0,
+            "End" => Topics.Count - 1,
+            _ => null
+        };
+        if (next is null) return;
+        selected = next.Value;
+        await chipRefs[selected].FocusAsync();
+    }
+
+    private void OnCardKey(KeyboardEventArgs e, Article a, bool isProject)
+    {
+        if (e.Key is "Enter" or " ") Go(a, isProject);
+    }
+
+    private void Go(Article a, bool isProject)
+    {
+        var path = isProject ? "project" : "article";
+        Navigation.NavigateTo($"/{path}/{a.Id}/{a.Slug}");
+    }
+}
+
+<style>
+    .te-sub {
+        max-width: 62ch;
+        margin: 0 auto 1.25rem;
+        text-align: center;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        color: var(--mud-palette-text-primary);
+    }
+
+    .te-desc {
+        max-width: 62ch;
+        margin: 0 auto 1.5rem;
+        padding: .8rem 1.1rem;
+        font-size: 1.05rem;
+        font-weight: 500;
+        line-height: 1.55;
+        color: var(--mud-palette-text-primary);
+        background: rgba(var(--mud-palette-primary-rgb), .1);
+        border-left: 5px solid var(--mud-palette-primary);
+        border-radius: 10px;
+    }
+
+    .te-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .55rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .te-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        min-height: 44px;
+        padding: .45rem 1rem;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        color: var(--mud-palette-text-primary);
+        background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 999px;
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+
+        .te-chip:hover { border-color: var(--mud-palette-primary); }
+        .te-chip:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; }
+
+        .te-chip.is-active {
+            color: var(--mud-palette-primary-text);
+            background: var(--mud-palette-primary);
+            border-color: var(--mud-palette-primary);
+        }
+
+    .te-count {
+        min-width: 1.5rem;
+        padding: 0 .4rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 800;
+        text-align: center;
+        background: rgba(128,128,128,.22);
+    }
+
+    .te-panel[hidden] { display: none; }
+
+    .te-select-wrap { display: none; margin-bottom: 1.25rem; }
+
+        .te-select-wrap label {
+            display: block;
+            margin-bottom: .35rem;
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .te-select-wrap select {
+            width: 100%;
+            min-height: 48px;
+            padding: .5rem .9rem;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--mud-palette-text-primary);
+            background: var(--mud-palette-surface);
+            border: 2px solid var(--mud-palette-primary);
+            border-radius: 12px;
+        }
+
+            .te-select-wrap select:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; }
+
+    @@media (max-width: 700px) {
+        .te-chips { display: none; }
+        .te-select-wrap { display: block; }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .te-chip { transition: none; }
+    }
+
+    .clickable-card:focus-visible {
+        outline: 3px solid var(--mud-palette-primary);
+        outline-offset: 3px;
+        border-radius: 18px;
+    }
+</style>

@@ -1,0 +1,495 @@
+@inject IJSRuntime JS
+
+<section id="rm-explorer" class="bx" aria-labelledby="bx-title">
+    <h2 id="bx-title" class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
+        style="font-weight: 500;">
+        Pick a belt to see what's inside
+    </h2>
+    <p class="bx-sub">Belts build on each other, so you earn them in order. Select one to see what you'll learn, what you'll build and what it takes to earn it.</p>
+
+    <div class="bx-track" role="tablist" aria-label="Belts" @onkeydown="OnKey">
+        @for (int i = 0; i < Belts.Count; i++)
+        {
+            var idx = i;
+            var b = Belts[i];
+            <button type="button" role="tab" id="@($"bx-tab-{idx}")" aria-controls="bx-panel"
+                    aria-selected="@(idx == selected ? "true" : "false")" tabindex="@(idx == selected ? 0 : -1)"
+                    class="bx-tab @b.Css @(idx == selected ? "is-active" : "") @(idx < selected ? "is-past" : "")"
+                    @onclick="() => Select(idx)" @ref="tabRefs[idx]">
+                <span class="bx-tab-num" aria-hidden="true">@(idx + 1)</span>
+                <img src="@b.Image" alt="" />
+                <span class="bx-tab-name">@b.Name.Replace(" Belt", "")</span>
+            </button>
+        }
+    </div>
+
+    @{ var cur = Belts[selected]; var ordinal = selected + 1; }
+    <div id="bx-panel" role="tabpanel" aria-labelledby="@($"bx-tab-{selected}")" tabindex="0" class="bx-panel @cur.Css">
+        <header class="bx-head">
+            <img src="@cur.Image" alt="" />
+            <div>
+                <div class="bx-step">Belt @ordinal of @Belts.Count</div>
+                <h3>@cur.Name</h3>
+                <p class="bx-headline">@cur.Copy.Headline</p>
+            </div>
+        </header>
+
+        <ul class="bx-reqs" aria-label="What it takes to earn this belt">
+            <li>
+                <MudIcon Icon="@Icons.Material.Outlined.Assignment" aria-hidden="true" />
+                <b>@(cur.Projects.Count + cur.Extras.Count)</b>
+                <span>@(cur.Projects.Count + cur.Extras.Count == 1 ? "step" : "steps")</span>
+                <small>Articles, projects and challenges below</small>
+            </li>
+            @if (cur.Reviews > 0)
+            {
+                <li>
+                    <MudIcon Icon="@Icons.Material.Outlined.RateReview" aria-hidden="true" />
+                    <b>@cur.Reviews</b>
+                    <span>code @(cur.Reviews == 1 ? "review" : "reviews")</span>
+                    <small>Review other students' projects. @cur.TotalReviews in total by this belt</small>
+                </li>
+            }
+            @if (cur.Issues > 0)
+            {
+                <li>
+                    <MudIcon Icon="@Icons.Material.Outlined.Diversity3" aria-hidden="true" />
+                    <b>@cur.Issues</b>
+                    <span>community @(cur.Issues == 1 ? "issue" : "issues")</span>
+                    <small>Contribute to the Academy platform. @cur.TotalIssues in total by this belt</small>
+                </li>
+            }
+            @if (cur.Reviews == 0 && cur.Issues == 0)
+            {
+                <li class="bx-note">
+                    <MudIcon Icon="@Icons.Material.Outlined.Info" aria-hidden="true" />
+                    <span>Code reviews and community issues start at the Red Belt. Until then, it's just the steps below.</span>
+                </li>
+            }
+        </ul>
+
+        <div class="bx-body">
+            <div>
+                <h4>What you'll learn</h4>
+                <ul class="bx-skills">
+                    @foreach (var s in cur.Copy.Skills)
+                    {
+                        <li><MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" aria-hidden="true" />@s</li>
+                    }
+                </ul>
+                <div class="bx-outcome">
+                    <MudIcon Icon="@Icons.Material.Filled.Flag" aria-hidden="true" />
+                    <div><span>You finish with</span>@cur.Copy.Outcome</div>
+                </div>
+            </div>
+
+            <div>
+                <h4>What you'll do</h4>
+                <ul class="bx-steps">
+                    @foreach (var t in cur.Projects)
+                    {
+                        <li><a href="@BeltCatalog.Link(t)" target="_blank" rel="noopener"><img src="@($"/img/icons/{t.IconUrl}")" alt="" /><span>@t.Name</span></a></li>
+                    }
+                    @foreach (var t in cur.Extras)
+                    {
+                        <li class="bx-extra"><div><img src="@($"/img/icons/{t.IconUrl}")" alt="" /><span>@t.Name<small>@t.Tooltip</small></span></div></li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <footer class="bx-nav">
+            <button type="button" class="bx-btn" disabled="@(selected == 0)" @onclick="() => Select(selected - 1)">
+                <MudIcon Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small" aria-hidden="true" />Previous belt
+            </button>
+            <button type="button" class="bx-btn" disabled="@(selected == Belts.Count - 1)" @onclick="() => Select(selected + 1)">
+                Next belt<MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" aria-hidden="true" />
+            </button>
+        </footer>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<BeltView> Belts { get; set; } = default!;
+
+    private int selected;
+    private ElementReference[] tabRefs = new ElementReference[10];
+    private IJSObjectReference? module;
+
+    private void Select(int i) => selected = Math.Clamp(i, 0, Belts.Count - 1);
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        int? next = e.Key switch
+        {
+            "ArrowRight" => (selected + 1) % Belts.Count,
+            "ArrowLeft" => (selected - 1 + Belts.Count) % Belts.Count,
+            "Home" => 0,
+            "End" => Belts.Count - 1,
+            _ => null
+        };
+        if (next is null) return;
+        Select(next.Value);
+        await tabRefs[selected].FocusAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "/js/roadmap-hash.js");
+        var hash = (await module.InvokeAsync<string>("getHash")).TrimStart('#');
+        var i = Belts.ToList().FindIndex(b => b.Anchor == hash);
+        if (i < 0) return;
+        selected = i;
+        StateHasChanged();
+        await module.InvokeVoidAsync("scrollToId", "rm-explorer");
+    }
+}
+
+<style>
+    .bx-title {
+        margin: 0 0 .4rem;
+        text-align: center;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 800;
+    }
+
+    .bx-sub {
+        max-width: 62ch;
+        margin: 0 auto 1.75rem;
+        text-align: center;
+        color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+        line-height: 1.6;
+    }
+
+    .bx-track {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: .4rem;
+        margin-bottom: 1rem;
+    }
+
+        .bx-track::before {
+            content: "";
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            top: 1.45rem;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--mud-palette-lines-default);
+        }
+
+    .bx-tab {
+        --accent: #667085;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .3rem;
+        padding: .35rem .15rem .55rem;
+        cursor: pointer;
+        font: inherit;
+        color: var(--mud-palette-text-primary);
+        background: transparent;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+
+        .bx-tab:hover { background: rgba(var(--mud-palette-primary-rgb), .07); }
+
+        .bx-tab:focus-visible {
+            outline: 3px solid var(--mud-palette-primary);
+            outline-offset: 2px;
+        }
+
+        .bx-tab.is-active {
+            background: color-mix(in srgb, var(--accent) 12%, var(--mud-palette-surface));
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+    .bx-tab-num {
+        position: relative;
+        z-index: 1;
+        width: 1.7rem;
+        height: 1.7rem;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: .78rem;
+        font-weight: 800;
+        color: var(--mud-palette-text-primary);
+        background: var(--mud-palette-surface);
+        border: 3px solid var(--mud-palette-lines-default);
+    }
+
+    .bx-tab.is-past .bx-tab-num,
+    .bx-tab.is-active .bx-tab-num {
+        color: #fff;
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .bx-tab img {
+        width: 52px;
+        height: 30px;
+        object-fit: contain;
+    }
+
+    .bx-tab-name {
+        font-size: .76rem;
+        font-weight: 700;
+        text-align: center;
+        line-height: 1.15;
+    }
+
+    .bx-panel {
+        --accent: #667085;
+        padding: clamp(1.1rem, 3vw, 2rem);
+        border-radius: 24px;
+        border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--mud-palette-lines-default));
+        border-top: 6px solid var(--accent);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--mud-palette-surface)), var(--mud-palette-surface) 40%);
+        box-shadow: 0 16px 36px rgba(15,23,42,.1);
+    }
+
+        .bx-panel:focus-visible {
+            outline: 3px solid var(--mud-palette-primary);
+            outline-offset: 3px;
+        }
+
+    .bx-head {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+        .bx-head > img {
+            flex: 0 0 auto;
+            width: 120px;
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .bx-head h3 {
+            margin: .1rem 0;
+            font-size: clamp(1.6rem, 3vw, 2.1rem);
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+    .custom-color-black .bx-head h3, .bx-panel.custom-color-black .bx-head h3 { color: var(--mud-palette-text-primary); }
+
+    .bx-step {
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+    }
+
+    .bx-reqs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: .8rem;
+        margin: 1.4rem 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .bx-reqs li {
+            display: grid;
+            grid-template-columns: auto auto 1fr;
+            align-items: baseline;
+            column-gap: .5rem;
+            padding: .8rem 1rem;
+            border-radius: 14px;
+            border: 1px solid var(--mud-palette-lines-default);
+            background: var(--mud-palette-surface);
+        }
+
+            .bx-reqs li .mud-icon-root {
+                align-self: center;
+                color: var(--accent);
+            }
+
+            .bx-reqs li b {
+                font-size: 1.5rem;
+                line-height: 1;
+            }
+
+            .bx-reqs li span { font-weight: 600; }
+
+            .bx-reqs li small {
+                grid-column: 1 / -1;
+                margin-top: .35rem;
+                color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+                line-height: 1.4;
+            }
+
+            .bx-reqs li.bx-note { grid-template-columns: auto 1fr; align-items: center; column-gap: .75rem; line-height: 1.45; border-style: dashed; }
+
+    .custom-color-black .bx-reqs li .mud-icon-root { color: var(--mud-palette-text-primary); }
+
+    .bx-body {
+        display: grid;
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 2rem;
+    }
+
+        .bx-body h4 {
+            margin: 0 0 .7rem;
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+        }
+
+    .bx-skills {
+        display: grid;
+        gap: .55rem;
+        margin: 0 0 1.25rem;
+        padding: 0;
+        list-style: none;
+    }
+
+        .bx-skills li {
+            display: flex;
+            gap: .55rem;
+            align-items: flex-start;
+            line-height: 1.45;
+        }
+
+        .bx-skills .mud-icon-root {
+            flex: 0 0 auto;
+            margin-top: .1rem;
+            color: var(--mud-palette-success);
+        }
+
+    .bx-outcome {
+        display: flex;
+        gap: .8rem;
+        align-items: flex-start;
+        padding: .9rem 1rem;
+        border-radius: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+        background: color-mix(in srgb, var(--accent) 12%, var(--mud-palette-surface));
+        border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+        .bx-outcome .mud-icon-root { color: var(--accent); }
+        .bx-outcome span { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent); }
+
+    .custom-color-black .bx-outcome .mud-icon-root { color: var(--mud-palette-text-primary); }
+
+    .bx-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: .6rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .bx-steps li > a, .bx-steps li > div {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            height: 100%;
+            padding: .55rem .8rem;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 12px;
+            border: 1px solid var(--mud-palette-lines-default);
+            background: var(--mud-palette-surface);
+            transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+        }
+
+        .bx-steps li > a:hover {
+            border-color: var(--accent);
+            box-shadow: 0 6px 14px rgba(15,23,42,.12);
+            transform: translateY(-2px);
+        }
+
+        .bx-steps li > a:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; }
+
+        .bx-steps img {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .bx-steps span {
+            font-weight: 600;
+            font-size: .92rem;
+            line-height: 1.25;
+        }
+
+        .bx-steps small {
+            display: block;
+            margin-top: .15rem;
+            font-weight: 400;
+            font-size: .78rem;
+            color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+        }
+
+        .bx-steps .bx-extra > div { border-style: dashed; }
+
+    .bx-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .bx-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        min-height: 44px;
+        padding: .5rem 1rem;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        color: var(--mud-palette-primary);
+        background: transparent;
+        border: 2px solid var(--mud-palette-primary);
+        border-radius: 10px;
+    }
+
+        .bx-btn:hover:not(:disabled) { background: rgba(var(--mud-palette-primary-rgb), .1); }
+        .bx-btn:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 3px; }
+        .bx-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .custom-color-green { --accent: #15803d; }
+    .custom-color-olivegreen { --accent: #647a2f; }
+    .custom-color-yellow { --accent: #c58b00; }
+    .custom-color-orange { --accent: #e36014; }
+    .custom-color-red { --accent: #cf3f46; }
+    .custom-color-purple { --accent: #7e4bc4; }
+    .custom-color-brown { --accent: #8b5e3c; }
+    .custom-color-gray { --accent: #667085; }
+    .custom-color-blue { --accent: #2563b8; }
+    .custom-color-black { --accent: #252936; }
+
+    @@media (max-width: 900px) {
+        .bx-track { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: .6rem; }
+        .bx-track::before { display: none; }
+        .bx-body { grid-template-columns: 1fr; gap: 1.5rem; }
+        .bx-reqs { grid-template-columns: 1fr; }
+        .bx-head > img { width: 84px; height: 50px; }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .bx-tab, .bx-steps li > a { transition: none; }
+        .bx-tab.is-active, .bx-steps li > a:hover { transform: none; }
+    }
+</style>
