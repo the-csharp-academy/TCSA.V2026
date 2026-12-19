@@ -53,7 +53,6 @@ public class ApplicationUser : IdentityUser
     public int ReviewedProjects { get; set; }
     public bool HasPendingBeltNotification { get; set; }
     public bool HasUnreviewableProjectNotification { get; set; }
-    public bool GithubLogin { get; set; }
     public bool HasCompletedWelcome { get; set; }
     public bool HasCompletedTour { get; set; }
     public bool HasDismissedChecklist { get; set; }

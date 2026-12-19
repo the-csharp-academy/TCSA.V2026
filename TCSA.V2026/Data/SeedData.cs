@@ -42,7 +42,6 @@ public static class SeedData
             LeetCodeUsername = "Dejmenek",
             ReviewedProjects = 5,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.Orange,
             DailyStreak = new DailyStreak
             {
@@ -174,7 +173,6 @@ public static class SeedData
             ReviewExperiencePoints = 700,
             ReviewedProjects = 8,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.Green
         };
         user2.PasswordHash = hasher.HashPassword(user2, "Password124!");
@@ -193,7 +191,6 @@ public static class SeedData
             ReviewExperiencePoints = 500,
             ReviewedProjects = 9,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.OliveGreen,
 
             UserActivity = new List<AppUserActivity>
@@ -362,7 +359,6 @@ public static class SeedData
             ReviewExperiencePoints = 500,
             ReviewedProjects = 3,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.OliveGreen,
 
             UserActivity = new List<AppUserActivity>
@@ -545,7 +541,6 @@ public static class SeedData
             ReviewExperiencePoints = 500,
             ReviewedProjects = 0,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.Green,
 
             UserActivity = new List<AppUserActivity>
@@ -654,7 +649,6 @@ public static class SeedData
             ReviewExperiencePoints = 0,
             ReviewedProjects = 0,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.White
         };
         admin.PasswordHash = hasher.HashPassword(admin, "Password123!");
@@ -696,7 +690,6 @@ public static class SeedData
             ReviewExperiencePoints = 100,
             ReviewedProjects = 1,
             EmailConfirmed = true,
-            GithubLogin = false,
             Level = Level.Yellow,
             DailyStreak = new DailyStreak
             {
