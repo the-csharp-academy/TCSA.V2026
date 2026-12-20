@@ -159,7 +159,13 @@
 
     private async Task OpenAreaDialog(IEnumerable<DashboardTaskDisplay> tasks)
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Medium
+        };
+
         var parameters = new DialogParameters<TCSADashboardAreaDialog> 
         { 
             { x => x.Tasks, tasks },

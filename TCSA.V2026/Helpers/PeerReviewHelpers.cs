@@ -85,6 +85,7 @@ public static class PeerReviewHelpers
             result.Add(new PeerReviewDisplay
             {
                 DashboardProjectId = dp.Id,
+                ChangesRequested = !dp.IsCompleted && dp.DateRequestedChange != default,
                 IsAssigned = reviewedDashboardProjectIds.Contains(dp.Id),
                 Title = project.Title,
                 IconUrl = project.IconUrl,
