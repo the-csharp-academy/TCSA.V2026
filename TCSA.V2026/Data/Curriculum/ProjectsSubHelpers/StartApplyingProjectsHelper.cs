@@ -112,7 +112,7 @@ internal static class StartApplyingProjectsHelper
                      "<a target='blank' href='https://resumegenius.com/resume-samples/entry-level-software-engineer-resume'>Resume Builder</a>",
                     "<a target='blank' href='https://www.youtube.com/watch?v=17YZBH_qtmg'>Resume Tips (Youtube)</a>"
                 },
-                ResourcesConclusion = "These should suffice, but you can always do your own research, there’s plenty of material online on how to build a nice entry level software engineering resume.  😁 Below is the resume that I landed me my first tech job. Bear in mind the project links might be broken since hosting full stack apps on Azure isn’t free and I might have removed them. ",
+                ResourcesConclusion = "These resources should suffice, but you can always do your own research. There’s plenty of material online on how to build a strong entry-level software engineering resume.",
                 Tips = new List<string>
                 {
                     "Don't send resumes machine-gun style. Tailor each application to each job. Write a different cover letter to each application. Do that after looking at their website and if possible, address your future manager by name. Write about something specific you saw in the website, which means you actually took your time to prepare this application. Careless applications have less chance of succeeding.",
@@ -122,7 +122,8 @@ internal static class StartApplyingProjectsHelper
                 },
                 Screenshots = new List<string>
                 {
-                    "resume_pablo.jpg"
+                    "entry-level-software-developer.png",
+                    "cover_letter_example.png"
                 }
             },
         };
