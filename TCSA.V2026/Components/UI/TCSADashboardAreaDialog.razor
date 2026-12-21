@@ -4,59 +4,78 @@
 
 @inject IDialogService DialogService
 
-<MudDialog Style="max-width: 800px;">
+<MudDialog>
     <DialogContent>
         @foreach (var task in Tasks)
         {
-            <MudCard Class="mt-1 mb-1" Style="@GetStyle(task.Status)">
-                <MudCardHeader Class="d-flex align-items-center flex-wrap">
-                    <CardHeaderAvatar>
+            var project = User.DashboardProjects.FirstOrDefault(p => p.ProjectId == task.Id && !p.IsArchived);
+            var isUpdate = task.Status == Data.DTOs.TaskStatus.PendingReview;
+            var changesRequested = isUpdate && project != null && !project.IsCompleted && project.DateRequestedChange != default;
+            var border = changesRequested ? "var(--mud-palette-error)" : GetBorderColor(task.Status);
+
+            <MudCard Class="my-1" Style="@($"border: 2px solid {border};")">
+                <div class="d-flex align-center flex-wrap gap-3 pa-3">
+                    <div class="d-flex align-center gap-3" style="flex: 1 1 170px; min-width: 0;">
                         <MudImage Width="40" Src="@($"img/icons/{task.IconUrl}")" />
-                    </CardHeaderAvatar>
-                    <CardHeaderContent>
-                        <MudText Color="Color.Primary" Typo="Typo.h6" NoWrap="true">@task.Title</MudText>
-                    </CardHeaderContent>
-                    <CardHeaderActions>
-                        <MudBreakpointProvider OnBreakpointChanged="BreakpointChanged">
-                            @if (task.Status == Data.DTOs.TaskStatus.Completed)
+                        <MudText Color="Color.Primary" Typo="Typo.h6" Style="overflow-wrap: anywhere;">@task.Title</MudText>
+                    </div>
+                    <div class="d-flex flex-wrap align-center justify-end gap-2 ml-auto">
+                        @if (changesRequested)
+                        {
+                            <MudChip T="string" Class="ma-0" Color="Color.Error" Variant="Variant.Filled">Changes requested</MudChip>
+                        }
+                        else if (isUpdate)
+                        {
+                            <MudChip T="string" Class="ma-0" Color="Color.Warning">Pending</MudChip>
+                        }
+                        else if (task.Status == Data.DTOs.TaskStatus.Completed)
+                        {
+                            <MudChip T="string" Class="ma-0" Color="Color.Success">Completed</MudChip>
+                        }
+
+                        @if ((task.Area == Area.FreestyleProject || (task.Area != Area.SQL && task.Status != Data.DTOs.TaskStatus.Completed)) && !task.IsReadOnly)
+                        {
+                            @if (isUpdate)
                             {
-                                <MudChip Class="ml-5 mt-5"
-                                         T="string"
-                                         Size="@_chipSize"
-                                         Color="Color.Success">
-                                    Completed
-                                </MudChip>
+                                <MudTooltip Text="Update" Placement="Placement.Top">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" aria-label="Update"
+                                                   Variant="Variant.Filled" Color="Color.Warning"
+                                                   OnClick="@(() => SubmitToReviewDialog(task.Id, true))" />
+                                </MudTooltip>
                             }
-                            @if ((task.Area == Area.FreestyleProject || (task.Area != Area.SQL && task.Status != Data.DTOs.TaskStatus.Completed)) && !task.IsReadOnly)
+                            else
                             {
-                                var color = task.Status == Data.DTOs.TaskStatus.PendingReview ? Color.Warning : Color.Success;
-                                var text = task.Status == Data.DTOs.TaskStatus.PendingReview ? "Update" : "Submit";
-                                var isUpdate = task.Status == Data.DTOs.TaskStatus.PendingReview;
-                                var icon = task.Status == Data.DTOs.TaskStatus.PendingReview ? Icons.Material.Filled.Edit : Icons.Material.Filled.Send;
-                                <MudButton Class="ml-5 mt-5"
-                                           Size="@_buttonSize"
-                                           Variant="@Variant.Filled" Color="@color"
-                                           OnClick="@(() => SubmitToReviewDialog(task.Id, isUpdate))"
-                                           StartIcon="@icon">
-                                    @text
-                                </MudButton>
+                                <MudTooltip Text="Submit" Placement="Placement.Top">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Send" aria-label="Submit"
+                                                   Variant="Variant.Filled" Color="Color.Success"
+                                                   OnClick="@(() => SubmitToReviewDialog(task.Id, false))" />
+                                </MudTooltip>
                             }
-                            <MudButton Class="ml-5 mr-5 mt-5"
-                                       Size="@_buttonSize"
-                                       Variant="@Variant.Filled"
-                                       OnClick="@(() => JS.InvokeVoidAsync("window.open", DashboardProjectsHelpers.GetUrl(task.Area, task.Id, task.Slug), "_blank", "noopener,noreferrer"))"
-                                       Color="Color.Primary"
-                                       StartIcon="fas fa-eye">
-                                View
-                            </MudButton>
-                        </MudBreakpointProvider>
-                    </CardHeaderActions>
-                </MudCardHeader>
+                        }
+
+                        @if (IsPullRequest(project?.GithubUrl))
+                        {
+                            <MudTooltip Text="Open pull request" Placement="Placement.Top">
+                                <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" aria-label="Open pull request"
+                                               Href="@(project!.GithubUrl)" Target="_blank" rel="noopener noreferrer"
+                                               Variant="Variant.Outlined" Color="Color.Primary" />
+                            </MudTooltip>
+                        }
+
+                        <MudTooltip Text="View project" Placement="Placement.Top">
+                            <MudIconButton Icon="@Icons.Material.Filled.Visibility" aria-label="View project"
+                                           Variant="Variant.Filled" Color="Color.Primary"
+                                           OnClick="@(() => JS.InvokeVoidAsync("window.open", DashboardProjectsHelpers.GetUrl(task.Area, task.Id, task.Slug), "_blank", "noopener,noreferrer"))" />
+                        </MudTooltip>
+                    </div>
+                </div>
             </MudCard>
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudTooltip Text="Cancel" Placement="Placement.Top">
+            <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="Cancel" OnClick="Cancel" />
+        </MudTooltip>
     </DialogActions>
 </MudDialog>
 
@@ -67,8 +86,6 @@
     [Parameter] public ApplicationUser User { get; set; }
     [Inject] private IJSRuntime JS { get; set; }
 
-    private Size _chipSize = Size.Large;
-    private Size _buttonSize = Size.Medium;
     private void Cancel() => MudDialog.Cancel();
 
     private async Task SubmitToReviewDialog(int projectId, bool isUpdate)
@@ -88,36 +105,23 @@
             var isSuccess = (bool)result.Data;
             MudDialog.Close(DialogResult.Ok(isSuccess));
         }
-
     }
 
-    private string GetStyle(Data.DTOs.TaskStatus status)
+    private static string GetBorderColor(Data.DTOs.TaskStatus status) => status switch
     {
-        var style = "";
-        if (status == Data.DTOs.TaskStatus.Completed)
-        {
-            style += "border: 2px solid green;";
-        }
-        if (status == Data.DTOs.TaskStatus.PendingReview)
-        {
-            style += "border: 2px solid orange;";
-        }
-        return style;
-    }
+        Data.DTOs.TaskStatus.Completed => "green",
+        Data.DTOs.TaskStatus.PendingReview => "orange",
+        _ => "transparent"
+    };
 
-    private void BreakpointChanged(Breakpoint breakpoint)
+    private static bool IsPullRequest(string? url)
     {
-        if (breakpoint < Breakpoint.Sm)
-        {
-            _chipSize = Size.Small;
-            _buttonSize = Size.Small;
-        }
-        else
-        {
-            _chipSize = Size.Medium;
-            _buttonSize = Size.Medium;
-        }
-
-        StateHasChanged();
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Host == "github.com"
+            && uri.Segments.Length >= 5
+            && uri.Segments[3] == "pull/"
+            && long.TryParse(uri.Segments[4].TrimEnd('/'), out var number)
+            && number > 0;
     }
 }

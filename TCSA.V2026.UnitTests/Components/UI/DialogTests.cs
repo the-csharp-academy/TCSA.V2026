@@ -67,6 +67,79 @@ public class DialogTests : BunitContext
     }
 
     [Test]
+    public async Task UnsubmittedDashboardTaskShowsSubmitIcon()
+    {
+        var task = new DashboardTaskDisplay
+        {
+            Id = TestProjectId + 1,
+            Title = "Math Game",
+            Area = Area.Console,
+            Status = Data.DTOs.TaskStatus.NotCompleted
+        };
+
+        var dialog = await ShowDialog(new DialogParameters<TCSADashboardAreaDialog>
+        {
+            { x => x.Tasks, new[] { task } },
+            { x => x.User, _testUser }
+        });
+
+        var submit = dialog.Find("button[aria-label='Submit']");
+        Assert.That(submit.TextContent.Trim(), Is.Empty);
+        Assert.That(submit.QuerySelector("svg"), Is.Not.Null);
+        Assert.That(dialog.Find(".mud-card").TextContent, Does.Not.Contain("Pending"));
+    }
+
+    [TestCase(true, false, true)]
+    [TestCase(false, false, false)]
+    [TestCase(true, true, true)]
+    public async Task DashboardTaskShowsCurrentReviewStatusAndPullRequest(bool requested, bool completed, bool hasPr)
+    {
+        var project = _testUser.DashboardProjects.Single();
+        project.IsCompleted = completed;
+        project.IsPendingReview = !completed;
+        project.DateRequestedChange = requested ? DateTimeOffset.UtcNow : default;
+
+        if (!hasPr)
+        {
+            project.GithubUrl = "https://github.com/example/repository";
+        }
+
+        var task = new DashboardTaskDisplay
+        {
+            Id = TestProjectId,
+            Title = "Math Game",
+            Area = Area.Console,
+            Status = completed ? Data.DTOs.TaskStatus.Completed : Data.DTOs.TaskStatus.PendingReview
+        };
+        var dialog = await ShowDialog(new DialogParameters<TCSADashboardAreaDialog>
+        {
+            { x => x.Tasks, new[] { task } },
+            { x => x.User, _testUser }
+        });
+
+        var card = dialog.Find(".mud-card");
+        var showChanges = requested && !completed;
+        var color = showChanges ? "var(--mud-palette-error)" : completed ? "green" : "orange";
+        Assert.That(card.GetAttribute("style"), Does.Contain(color));
+        Assert.That(card.TextContent.Contains("Changes requested"), Is.EqualTo(showChanges));
+        Assert.That(card.TextContent.Contains("Pending"), Is.EqualTo(!requested && !completed));
+        var iconActions = dialog.FindAll("button[aria-label], a[aria-label]");
+        Assert.That(iconActions.Select(action => action.TextContent.Trim()), Is.All.Empty);
+        Assert.That(dialog.Find("button[aria-label='Cancel']").TextContent.Trim(), Is.Empty);
+
+        var pullRequest = card.QuerySelector("a[aria-label='Open pull request']");
+        Assert.That(pullRequest?.GetAttribute("href"), Is.EqualTo(hasPr ? project.GithubUrl : null));
+        Assert.That(card.QuerySelector("button[aria-label='View project']"), Is.Not.Null);
+        Assert.That(card.QuerySelector("button[aria-label='Update']") != null, Is.EqualTo(!completed));
+
+        if (showChanges)
+        {
+            Assert.That(card.InnerHtml.IndexOf("Changes requested", StringComparison.Ordinal),
+                Is.LessThan(card.InnerHtml.IndexOf("aria-label=\"Update\"", StringComparison.Ordinal)));
+        }
+    }
+
+    [Test]
     public async Task SubmitIssueDialog_SubmitButton_WhenClickedTwiceWhileProcessing_CallsCreateIssueOnce()
     {
         // Arrange
