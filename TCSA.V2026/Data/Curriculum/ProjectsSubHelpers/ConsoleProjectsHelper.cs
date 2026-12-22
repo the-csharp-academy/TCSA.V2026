@@ -1,6 +1,7 @@
 ﻿using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.Enums;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Options;
 using TCSA.V2026.Data.Models.LanguageModels;
 using TCSA.V2026.Helpers;
 
@@ -8,16 +9,7 @@ namespace TCSA.V2026.Data.Helpers.ProjectsSubHelpers;
 
 public class ConsoleProjectsHelper
 {
-    private static readonly IConfiguration Configuration;
-    private static readonly string DiscordLink;
-
-    static ConsoleProjectsHelper()
-    {
-        Configuration = ServiceProviderAccessor.ServiceProvider.GetService<IConfiguration>();
-        DiscordLink = Configuration["LinkProvider:DiscordLink"];
-    }
-
-    internal static List<Project> GetProjects()
+    internal static List<Project> GetProjects(LinksOptions links)
     {
         return new List<Project>
         {
@@ -70,7 +62,7 @@ public class ConsoleProjectsHelper
                     "Don't rush through the steps, even if this tutorial is easy for you. Make sure you understand EACH WORD of the code. Leave no stone unturned.",
                     "If there's anything you don't understand, hover over the code, and you'll get an explanation of what the term means. If you still can't understand it, google is your best friend. You'll find explanations about pretty much everything in forums like stackoverflow.com.",
                     "If this is your first project, I recommend doing it twice. You'll be surprised at how much your retention increases, and how many gaps were left in the first time.",
-                    $"Upon completion of your project, go to our <a target='_blank' href='{DiscordLink}'>Discord community</a> and brag about it! It's a very important step to complete a project and you should celebrate."
+                    $"Upon completion of your project, go to our <a target='_blank' href='{links.Discord}'>Discord community</a> and brag about it! It's a very important step to complete a project and you should celebrate."
                 },
                 Challenges = new List<string>
                 {
@@ -427,7 +419,7 @@ public class ConsoleProjectsHelper
                         {
                             new Paragraph
                             {
-                                Body = $"If you have watched the <a href='https://www.youtube.com/watch?v=o81wpRuOGjE&list=PL4G0MUH8YWiAMypwveH2LlLK_o8Jto9CE'>entire C# Foundation course</a>, you have already created a Math Game Desktop app using the amazing .NET MAUI. It will be great practice to build a desktop Coding Tracker App with the same functionality you’ve created for this console app. There will be some challenges, especially if you want to create a timer, but you’ve already got all the skills necessary. And remember, if you get stuck, reach out on our <a  target='_blank' href='{DiscordLink}'>Discord community</a> and we will help!"
+                                Body = $"If you have watched the <a href='https://www.youtube.com/watch?v=o81wpRuOGjE&list=PL4G0MUH8YWiAMypwveH2LlLK_o8Jto9CE'>entire C# Foundation course</a>, you have already created a Math Game Desktop app using the amazing .NET MAUI. It will be great practice to build a desktop Coding Tracker App with the same functionality you’ve created for this console app. There will be some challenges, especially if you want to create a timer, but you’ve already got all the skills necessary. And remember, if you get stuck, reach out on our <a  target='_blank' href='{links.Discord}'>Discord community</a> and we will help!"
                             }
                         }
                     }
