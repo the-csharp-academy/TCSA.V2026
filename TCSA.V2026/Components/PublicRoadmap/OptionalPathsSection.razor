@@ -1,0 +1,88 @@
+@using TCSA.V2026.Data.Curriculum
+@using TCSA.V2026.Data.Models
+
+<section id="optional" class="proto-opt">
+    <h2 class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
+        style="font-weight: 500;">
+        Beyond the belts
+    </h2>
+    <MudText Align="Align.Center" Style="color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent)" Class="mb-6">
+        These paths are optional and don't affect your belt, but they're a big part of becoming a well-rounded developer. Start them whenever you like.
+    </MudText>
+    <div class="proto-opt-grid">
+        @foreach (var o in Items)
+        {
+            <a class="proto-opt-card" href="@o.Href">
+                <MudIcon Icon="@o.Icon" Size="Size.Large" Color="Color.Primary" />
+                <h3>@o.Title</h3>
+                <p>@o.Text</p>
+                @if (o.Count > 0)
+                {
+                    <span class="proto-opt-count">@o.Count @(o.Count == 1 ? "project" : "projects")</span>
+                }
+            </a>
+        }
+    </div>
+</section>
+
+@code {
+    private record Opt(string Title, string Text, string Icon, string Href, int Count);
+
+    private List<Opt> Items = new();
+
+    protected override void OnInitialized()
+    {
+        var projects = ProjectHelper.GetProjects();
+        string First(Area a) => projects.Where(p => p.Area == a).OrderBy(p => p.DisplayOrder).Select(p => $"/project/{p.Id}/{p.Slug}").FirstOrDefault() ?? "/";
+        int Count(Area a) => projects.Count(p => p.Area == a);
+
+        Items =
+        [
+            new("Docker", "Package your apps into containers that run anywhere.", Icons.Material.Filled.Inventory2, First(Area.Docker), Count(Area.Docker)),
+            new("System Design", "Learn how scalable, reliable backend systems are planned.", Icons.Material.Filled.AccountTree, First(Area.SystemDesign), Count(Area.SystemDesign)),
+            new("Games", "Build games in C# and publish them for the community to play.", Icons.Material.Filled.SportsEsports, "/games", 0),
+            new("Freestyle projects", "Build anything you want and get a code review on it.", Icons.Material.Filled.Brush, First(Area.FreestyleProject), Count(Area.FreestyleProject)),
+        ];
+    }
+}
+
+<style>
+    .proto-opt-grid {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .proto-opt-card {
+        display: block;
+        padding: 1.3rem;
+        text-decoration: none;
+        color: inherit;
+        border-radius: 18px;
+        border: 1px dashed var(--mud-palette-primary);
+        background: linear-gradient(180deg, var(--mud-palette-surface), rgba(var(--mud-palette-primary-rgb), .05));
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .proto-opt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(15,23,42,.14);
+        }
+
+        .proto-opt-card h3 {
+            margin: .5rem 0 .3rem;
+            font-size: 1.1rem;
+        }
+
+        .proto-opt-card p {
+            margin: 0 0 .6rem;
+            color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+            line-height: 1.5;
+        }
+
+    .proto-opt-count {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--mud-palette-primary);
+    }
+</style>

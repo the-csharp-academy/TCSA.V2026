@@ -125,6 +125,13 @@
             </MudNavLink>
         </Authorized>
             <NotAuthorized>
+                <MudNavLink Href="Roadmap"
+                            Match="NavLinkMatch.Prefix"
+                            Icon="@Icons.Material.Filled.Map"
+                            UserAttributes="@(new() { ["id"] = "nav-public-roadmap" })"
+                            IconColor="Color.Primary">
+                    Roadmap
+                </MudNavLink>
                 <MudNavLink Href="Account/Register"
                             IconColor="Color.Primary"
                             Match="NavLinkMatch.Prefix"

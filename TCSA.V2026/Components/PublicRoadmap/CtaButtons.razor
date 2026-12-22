@@ -1,0 +1,91 @@
+@using TCSA.V2026.Data.Curriculum
+@using TCSA.V2026.Data.Models
+@inject AuthenticationStateProvider Auth
+
+<div class="cta-btns @(OnDark ? "on-dark" : "") @(Center ? "center" : "")">
+    @if (loggedIn)
+    {
+        <a class="cta-primary" href="/dashboard/roadmap">Open my roadmap<MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" aria-hidden="true" /></a>
+    }
+    else
+    {
+        <a class="cta-primary" href="/Account/Register">Create your free account<MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" aria-hidden="true" /></a>
+        <a class="cta-secondary" href="@startHere">Read &ldquo;Start Here&rdquo; first</a>
+    }
+</div>
+
+@code {
+    [Parameter] public bool OnDark { get; set; }
+    [Parameter] public bool Center { get; set; }
+
+    private bool loggedIn;
+    private string startHere = "/";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var a = ArticleHelper.GetArticles().FirstOrDefault(x => x.Id == (int)ArticleName.StartHere);
+        if (a is not null) startHere = $"/article/{a.Id}/{a.Slug}";
+        var state = await Auth.GetAuthenticationStateAsync();
+        loggedIn = state.User.Identity?.IsAuthenticated == true;
+    }
+}
+
+<style>
+    .cta-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        align-items: center;
+    }
+
+        .cta-btns.center { justify-content: center; }
+
+    .cta-primary, .cta-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        min-height: 48px;
+        padding: .7rem 1.4rem;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+
+    .cta-primary {
+        background: var(--mud-palette-primary);
+        color: var(--mud-palette-primary-text);
+        box-shadow: 0 6px 16px rgba(var(--mud-palette-primary-rgb), .35);
+    }
+
+    .cta-secondary {
+        color: var(--mud-palette-primary);
+        border: 2px solid var(--mud-palette-primary);
+    }
+
+    .cta-btns.on-dark .cta-primary {
+        background: #FBBF24;
+        color: #111827;
+        box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+
+    .cta-btns.on-dark .cta-secondary {
+        color: #fff;
+        border-color: rgba(255,255,255,.7);
+    }
+
+    .cta-primary:hover, .cta-secondary:hover { transform: translateY(-2px); }
+    .cta-btns.on-dark .cta-primary:hover { background: #FCD34D; }
+    .cta-btns.on-dark .cta-secondary:hover { background: rgba(255,255,255,.12); }
+
+    .cta-primary:focus-visible, .cta-secondary:focus-visible {
+        outline: 3px solid #FBBF24;
+        outline-offset: 3px;
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .cta-primary, .cta-secondary { transition: none; }
+        .cta-primary:hover, .cta-secondary:hover { transform: none; }
+    }
+</style>

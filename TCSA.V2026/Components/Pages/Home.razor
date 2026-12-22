@@ -4,6 +4,7 @@
 @using TCSA.V2026.Data.Models
 @using TCSA.V2026.Helpers
 @using TCSA.V2026.Services
+@using TCSA.V2026.Components.PublicRoadmap
 <PageTitle>Home</PageTitle>
 
 @if (IsLoading)
@@ -21,11 +22,10 @@ else
                 <MudItem xs="12" md="6" Class="responsive-center">
                     <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Class="mb-4 hero-chip">Community-driven learning</MudChip>
                     <h1 class="responsive-banner mud-typography-h3 mud-primary-text hero-title">
-                        Learn .NET/C# With Real Projects
+                        Learn C#/.NET by building real projects
                     </h1>
                     <MudText Class="mt-4 hero-subtitle">
-                        Build real-world skills in .NET and C# through hands-on projects, guided practice, and expert mentoring. Our course is practical, engaging, and
-                        <b>100% free, forever</b>.
+                        Whether you’re new to programming or already have experience, The C# Academy helps you grow your .NET skills through a clear, project-based path. Build a portfolio, get feedback from the Academy’s owner and fellow learners, and learn at your own pace. The platform is 100% free, forever; ads and Buy Us a Coffee help cover hosting and keep it running.
                     </MudText>
 
                     @if (!IsLoggedIn)
@@ -132,119 +132,7 @@ else
         </MudContainer>
     }
 
-    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-10 section-panel section-panel-soft">
-        <h2 class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
-            style="font-weight: 500;"
-            >
-            First Steps
-        </h2>
-
-        <MudText Typo="Typo.subtitle1"
-                 Align="Align.Center"
-                 Class="mb-6 text-secondary section-intro">
-            Get started with our program by reading and following the instructions in these articles.
-            If possible, follow them in order. They cover everything you need to prepare for your C# journey.
-        </MudText>
-
-        <div class="cards-grid mt-5">
-            @foreach (var article in Articles.Where(x => x.Area == Area.StartHere && x.Id != 9)) // not showing "Console App" Article
-            {
-                <div class="card-item">
-                    <div class="clickable-card" @onclick="() => NavigateToArticle(article, false)">
-                        <MudCard Style="height: 100%;" Elevation="4" Class="hover-expand home-card">
-                            <MudCardContent Class="d-flex justify-center mt-4 flex-grow-0">
-                                <MudImage Src="@($"img/icons/{article.IconUrl}")"
-                                          Alt="@article.Title"
-                                          Style="width: 100px; height: 100px; object-fit: cover;" />
-                            </MudCardContent>
-                            <MudCardContent Class="mb-5">
-                                <h3 class="mud-typography-h5 mud-primary-text mud-typography-align-center mb-3">
-                                    @article.Title
-                                </h3>
-                                <MudText Class="mb-10" Typo="Typo.body2">@article.Description</MudText>
-                            </MudCardContent>
-                        </MudCard>
-                    </div>
-                </div>
-            }
-        </div>
-    </MudContainer>
-
-    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-10 section-panel section-panel-soft">
-        <h2 class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2 mt-5"
-            style="font-weight: 500;">
-            Console Apps
-        </h2>
-        <div class="cards-grid mt-3">
-            @foreach (var p in Projects.Where(x => x.Area == Area.Console && x.Id != 52 && x.Id != 75))
-            {
-                <div class="card-item">
-                    <div class="clickable-card" @onclick="() => NavigateToArticle(p, true)">
-                        <MudCard Style="height: 100%;" Elevation="4" Class="hover-expand home-card">
-                            <MudCardContent Class="d-flex justify-center mt-4 flex-grow-0">
-                                <MudImage Src="@($"img/icons/{p.IconUrl}")"
-                                          Alt="@p.Title"
-                                          Style="width: 100px; height: 100px; object-fit: cover;" />
-                            </MudCardContent>
-                            <MudCardContent>
-                                <h3 class="mud-typography-h5 mud-primary-text mud-typography-align-center mb-3">
-                                    @p.Title
-                                </h3>
-                                <MudText Align="Align.Center"
-                                         Class="mb-10"
-                                         Typo="Typo.body2">@p.Description</MudText>
-                            </MudCardContent>
-                        </MudCard>
-                    </div>
-                </div>
-            }
-        </div>
-    </MudContainer>
-
-    @foreach (var a in Areas)
-    {
-        <MudContainer MaxWidth="MaxWidth.Large" Class="mt-12 section-panel section-panel-soft area-section" id="@a.Id">
-            <div class="area-title-wrap">
-                @if (!string.IsNullOrEmpty(a.TitleImgUrl))
-                {
-                    <MudImage Src="@($"img/titles/{a.TitleImgUrl}")"
-                              Alt="@a.Area.ToString()"
-                              Style="width: 50px; height: 50px; object-fit: cover;" />
-                }
-                <h2 class="mud-typography-h4 mud-primary-text">
-                    @a.Title
-                </h2>
-            </div>
-
-            <MudText Typo="Typo.subtitle1" Align="Align.Center" Class="mb-6 text-secondary">
-                @a.Description
-            </MudText>
-
-            <div class="cards-grid mt-5">
-                @foreach (var p in a.Projects)
-                {
-                    <div class="card-item">
-                        <div class="clickable-card" @onclick="() => NavigateToArticle(p, true)">
-                            <MudCard Style="height: 100%;" Elevation="4" Class="hover-expand home-card">
-                                <MudCardContent Class="d-flex justify-center mt-4 flex-grow-0">
-                                    <MudImage Src="@($"img/icons/{p.IconUrl}")"
-                                              Alt="@p.Title"
-                                              Style="width: 100px; height: 100px; object-fit: cover;" />
-                                </MudCardContent>
-
-                                <MudCardContent Class="flex-grow-1 d-flex flex-column justify-between">
-                                    <h3 class="mud-typography-h5 mud-primary-text mud-typography-align-center mb-3">
-                                        @p.Title
-                                    </h3>
-                                    <MudText Class="mb-10" Typo="Typo.body2">@p.Description</MudText>
-                                </MudCardContent>
-                            </MudCard>
-                        </div>
-                    </div>
-                }
-            </div>
-        </MudContainer>
-    }
+    <HomeLearningOverview Articles="Articles" Projects="Projects" Areas="Areas" />
     </div>
 
 }
@@ -258,9 +146,6 @@ else
     protected List<Article> Articles = new();
     protected List<IndexAreaInfo> Areas = new();
     protected List<PlatformUpdate> Updates = new();
-    protected Project CertificationProject = new();
-    protected Article ConsoleArticle = new();
-    protected Article GraduationArticle = new();
     protected HomePageStatistics Statistics;
 
     private TimeSpan LoadTime = TimeSpan.Zero;
@@ -274,9 +159,6 @@ else
         Articles = ArticleHelper.GetArticles();
         Projects = ProjectHelper.GetProjects();
         Updates = UpdatesHelper.GetLatestUpdates();
-        CertificationProject = Projects.Single(x => x.Id == (int)ArticleName.FreecodeCamp);
-        ConsoleArticle = Articles.Single(x => x.Id == (int)ArticleName.ImportanceOfConsole);
-        GraduationArticle = Articles.Single(x => x.Id == (int)ArticleName.ConsoleGraduation);
 
         GetAreas();
 
