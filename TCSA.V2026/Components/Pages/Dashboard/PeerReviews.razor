@@ -34,34 +34,57 @@
                     var cardStyle = project.ChangesRequested ? "border: 2px solid var(--mud-palette-error);" : null;
 
                     <MudCard Class="my-1 peer-review-card" Style="@cardStyle">
-                        <div class="d-flex align-center flex-wrap gap-3 pa-3">
-                            <div class="d-flex align-center gap-3" style="flex: 2 1 210px; min-width: 0;">
+                        <div class="peer-review-grid pa-3">
+                            <div class="d-flex align-center gap-3">
                                 <MudImage Width="40" Src="@($"img/icons/{project.IconUrl}")" Alt="" />
                                 <MudLink Href="@($"project/{project.ProjectId}/{project.ProjectSlug}")" Target="_blank"
                                          Typo="Typo.h6" Color="Color.Primary" Style="overflow-wrap: anywhere;">
                                     @project.Title
                                 </MudLink>
                             </div>
-                            <MudText Style="flex: 1 1 130px; overflow-wrap: anywhere;">@project.Name</MudText>
-                            <div class="d-flex align-center gap-1 mr-3">
+                            <MudText Class="peer-review-student">@project.Name</MudText>
+                            <div class="d-flex align-center gap-1">
                                 <MudImage Src="img/experience.png" Alt="XP" Width="30" />
                                 <MudText>@project.ExperiencePoints</MudText>
                             </div>
-                            <MudText Class="d-flex align-center gap-1" Color="@(project.DurationOpen.TotalDays > 7 ? Color.Error : Color.Inherit)" Style="flex: 1 1 190px;">
+                            <MudText Class="d-flex align-center gap-1" Color="@(project.DurationOpen.TotalDays > 7 ? Color.Error : Color.Inherit)">
                                 <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" aria-hidden="true" />
                                 @TimeSpanFormatter.FormatDurationOpen(project.DurationOpen)
                             </MudText>
-                            <div class="d-flex flex-wrap align-center justify-end gap-2 ml-auto">
+                            <div class="peer-review-status">
                                 @if (project.ChangesRequested)
                                 {
                                     <MudChip T="string" Class="ma-0" Color="Color.Error" Variant="Variant.Filled">Changes requested</MudChip>
                                 }
-
+                                else if (project.IsAssigned)
+                                {
+                                    <MudTooltip Text="Changes requested" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.RateReview" aria-label="Changes requested"
+                                                       Variant="Variant.Filled" Color="Color.Warning"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => MarkChangesRequested(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                            <div class="peer-review-open">
                                 <MudTooltip Text="View submission" Placement="Placement.Top">
                                     <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" aria-label="View submission"
                                                    Href="@project.GithubUrl" Target="_blank" rel="noopener noreferrer"
                                                    Variant="Variant.Outlined" Color="Color.Primary" />
                                 </MudTooltip>
+                            </div>
+                            <div class="peer-review-drop">
+                                @if (project.IsAssigned)
+                                {
+                                    <MudTooltip Text="Drop" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="Drop"
+                                                       Variant="Variant.Filled" Color="Color.Error"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => ReleaseMyself(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                            <div class="peer-review-decision">
                                 @if (!project.IsAssigned)
                                 {
                                     <MudTooltip Text="Assign yourself" Placement="Placement.Top">
@@ -73,21 +96,6 @@
                                 }
                                 else
                                 {
-                                    <MudTooltip Text="Drop" Placement="Placement.Top">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="Drop"
-                                                       Variant="Variant.Filled" Color="Color.Error"
-                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
-                                                       OnClick="@(() => ReleaseMyself(project.DashboardProjectId))" />
-                                    </MudTooltip>
-                                    @if (!project.ChangesRequested)
-                                    {
-                                        <MudTooltip Text="Changes requested" Placement="Placement.Top">
-                                            <MudIconButton Icon="@Icons.Material.Filled.RateReview" aria-label="Changes requested"
-                                                           Variant="Variant.Filled" Color="Color.Warning"
-                                                           Disabled="@_processingIds.Contains(project.DashboardProjectId)"
-                                                           OnClick="@(() => MarkChangesRequested(project.DashboardProjectId))" />
-                                        </MudTooltip>
-                                    }
                                     <MudTooltip Text="Approve" Placement="Placement.Top">
                                         <MudIconButton Icon="@Icons.Material.Filled.ThumbUp" aria-label="Approve"
                                                        Variant="Variant.Filled" Color="Color.Success"
