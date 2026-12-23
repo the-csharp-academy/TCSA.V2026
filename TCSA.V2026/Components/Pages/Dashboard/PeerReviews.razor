@@ -31,7 +31,7 @@
             {
                 @foreach (var project in AvailableProjects)
                 {
-                    var cardStyle = project.ChangesRequested ? "border-color: var(--mud-palette-error);" : null;
+                    var cardStyle = project.ChangesRequested ? "border: 2px solid var(--mud-palette-error);" : null;
 
                     <MudCard Class="my-1 peer-review-card" Style="@cardStyle">
                         <div class="peer-review-grid pa-3">
