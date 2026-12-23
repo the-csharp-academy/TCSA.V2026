@@ -65,6 +65,64 @@
     font-size: .875rem;
 }
 
+.peer-review-card {
+    container-type: inline-size;
+    border: 2px solid transparent;
+}
+
+.peer-review-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 5rem 12rem 11rem repeat(3, 3rem);
+    align-items: center;
+    gap: .5rem;
+}
+
+.peer-review-student {
+    overflow-wrap: anywhere;
+}
+
+.peer-review-status,
+.peer-review-open,
+.peer-review-drop,
+.peer-review-decision {
+    justify-self: center;
+}
+
+@container (max-width: 62rem) {
+    .peer-review-grid {
+        grid-template-columns: minmax(0, 1fr) repeat(3, 3rem);
+    }
+
+    .peer-review-grid > :first-child,
+    .peer-review-grid > :nth-child(4) {
+        grid-column: 1 / -1;
+    }
+
+    .peer-review-student,
+    .peer-review-grid > :nth-child(3) {
+        grid-column: span 2;
+    }
+
+    .peer-review-status {
+        justify-self: start;
+    }
+}
+
+@container (max-width: 24rem) {
+    .peer-review-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .peer-review-grid > :nth-child(3) {
+        grid-column: span 1;
+    }
+
+    .peer-review-status {
+        grid-column: 1 / -1;
+        min-height: 3rem;
+    }
+}
+
 @media (max-width: 600px) {
     .responsive-banner {
         font-size: 1.5rem; /* Smaller for mobile */
