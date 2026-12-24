@@ -25,7 +25,7 @@ else
                     </h1>
                     <MudText Class="mt-4 hero-subtitle">
                         Build real-world skills in .NET and C# through hands-on projects, guided practice, and expert mentoring. Our course is practical, engaging, and
-                        <MudLink Href="https://exercism.org" Target="_blank">100% free, forever</MudLink>.
+                        <strong>100% free, forever</strong>.
                     </MudText>
 
                     @if (!IsLoggedIn)
@@ -497,11 +497,9 @@ else
     }
 
     .hero-image {
-        max-width: 74%;
+        width: 100%;
         height: auto;
         border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.18);
-        border: 1px solid rgba(var(--mud-palette-primary-rgb), 0.24);
     }
 
     .clickable-card {
@@ -668,10 +666,6 @@ else
             width: 320px;
             height: 320px;
             filter: blur(65px);
-        }
-
-        .hero-image {
-            max-width: 85%;
         }
     }
 </style>
