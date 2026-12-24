@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -55,18 +55,32 @@ public class StripeWebhookController(
             });
 
             await _context.SaveChangesAsync();
+
             return BadRequest();
         }
 
-        if (stripeEvent.Type != "checkout.session.completed")
+        if (stripeEvent.Type == "invoice.paid" && stripeEvent.Data.Object is Invoice invoice)
+        {
+            await HandleMonthlyContributionAsync(invoice);
+
             return Ok();
+        }
+
+        if (stripeEvent.Type != "checkout.session.completed")
+        {
+            return Ok();
+        }
 
         var session = stripeEvent.Data.Object as Session;
-        if (session is null) return Ok();
+        if (session is null)
+        {
+            return Ok();
+        }
 
         if (string.Equals(session.Mode, "setup", StringComparison.OrdinalIgnoreCase))
         {
             await HandleAccountabilitySetupAsync(session);
+
             return Ok();
         }
 
@@ -76,6 +90,49 @@ public class StripeWebhookController(
         }
 
         return Ok();
+    }
+
+    private async Task HandleMonthlyContributionAsync(Invoice invoice)
+    {
+        var metadata = invoice.Parent?.SubscriptionDetails?.Metadata;
+        if (metadata is null || metadata.GetValueOrDefault("type") != "monthly_contribution" ||
+            !int.TryParse(metadata.GetValueOrDefault("contribution_id"), out var id) ||
+            invoice.Currency != "usd" || invoice.AmountPaid <= 0 || string.IsNullOrWhiteSpace(invoice.Id))
+        {
+            return;
+        }
+
+        var donation = await _context.UserDonations.FindAsync(id);
+        if (donation is null || !await _context.UserStripe.AnyAsync(user =>
+            user.AppUserId == donation.AppUserId && user.StripeCustomerId == invoice.CustomerId))
+        {
+            return;
+        }
+
+        if (invoice.BillingReason == "subscription_cycle")
+        {
+            // Renewals have no checkout session. Use the unique invoice ID for webhook retries.
+            if (await _context.UserDonations.AnyAsync(d => d.StripeCheckoutSessionId == invoice.Id))
+            {
+                return;
+            }
+
+            donation = new UserDonation
+            {
+                AppUserId = donation.AppUserId,
+                StripeCheckoutSessionId = invoice.Id,
+                CreatedUtc = invoice.Created
+            };
+            _context.UserDonations.Add(donation);
+        }
+        else if (invoice.BillingReason != "subscription_create" || donation.PaidUtc.HasValue)
+        {
+            return;
+        }
+
+        donation.AmountCents = checked((int)invoice.AmountPaid);
+        MarkDonationPaidIfNeeded(donation, null);
+        await _context.SaveChangesAsync();
     }
 
     private async Task HandleDonationPaymentAsync(Session session)
@@ -103,7 +160,10 @@ public class StripeWebhookController(
                 var bySession = await _context.UserDonations
                     .FirstOrDefaultAsync(x => x.StripeCheckoutSessionId == session.Id);
 
-                if (bySession is null) return;
+                if (bySession is null)
+                {
+                    return;
+                }
 
                 MarkDonationPaidIfNeeded(bySession, session.PaymentIntentId);
                 await _context.SaveChangesAsync();
@@ -112,7 +172,10 @@ public class StripeWebhookController(
         }
 
         var donation = await _context.UserDonations.FindAsync(donationId);
-        if (donation is null) return;
+        if (donation is null)
+        {
+            return;
+        }
 
         MarkDonationPaidIfNeeded(donation, session.PaymentIntentId);
         await _context.SaveChangesAsync();
@@ -121,7 +184,9 @@ public class StripeWebhookController(
     private static void MarkDonationPaidIfNeeded(UserDonation donation, string? paymentIntentId)
     {
         if (donation.Status == DonationStatus.Succeeded)
+        {
             return;
+        }
 
         donation.Status = DonationStatus.Succeeded;
         donation.PaidUtc ??= DateTime.UtcNow;
@@ -133,7 +198,10 @@ public class StripeWebhookController(
     private async Task HandleAccountabilitySetupAsync(Session session)
     {
         var setupIntentId = session.SetupIntentId;
-        if (string.IsNullOrWhiteSpace(setupIntentId)) return;
+        if (string.IsNullOrWhiteSpace(setupIntentId))
+        {
+            return;
+        }
 
         var setupIntentService = new SetupIntentService(_stripeClient);
         var setupIntent = await setupIntentService.GetAsync(setupIntentId);

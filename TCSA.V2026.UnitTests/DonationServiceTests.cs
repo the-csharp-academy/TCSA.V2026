@@ -15,8 +15,9 @@ namespace TCSA.V2026.UnitTests;
 
 public class DonationServiceTests
 {
-    [Test]
-    public async Task Checkout_WithExistingEmptySession_UsesUniquePendingReferenceThenStripeSession()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Checkout_WithExistingEmptySession_UsesUniquePendingReferenceThenStripeSession(bool monthly)
     {
         var interceptor = new PendingReferenceInterceptor();
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -44,9 +45,28 @@ public class DonationServiceTests
         {
             var result = await service.CreateCheckoutAsync(new CreateDonationCheckoutRequest
             {
-                AppUserId = "donor", Email = "donor@example.com", AmountDollars = 10
+                AppUserId = "donor", Email = "donor@example.com", AmountDollars = 10, IsMonthly = monthly
             });
+
             Assert.That(result.IsFailure, Is.False);
+            var session = (SessionCreateOptions)stripe.Invocations.Last().Arguments[2];
+            var item = session.LineItems.Single();
+
+            Assert.That(session.Mode, Is.EqualTo(monthly ? "subscription" : "payment"));
+            Assert.That(item.Quantity, Is.EqualTo(1));
+
+            if (monthly)
+            {
+                Assert.That(item.Price, Is.EqualTo("price_1Uq1u7A05CEaFQrn7zVlk7tS"));
+                Assert.That(item.PriceData, Is.Null);
+            }
+            else
+            {
+                Assert.That(item.Price, Is.Null);
+                Assert.That(item.PriceData.Currency, Is.EqualTo("usd"));
+                Assert.That(item.PriceData.UnitAmount, Is.EqualTo(1000));
+                Assert.That(item.PriceData.Recurring, Is.Null);
+            }
         }
 
         await using var verify = new ApplicationDbContext(options);
@@ -71,6 +91,7 @@ public class DonationServiceTests
                     PendingReferences.Add(entry.Entity.StripeCheckoutSessionId);
                 }
             }
+
             return base.SavingChangesAsync(eventData, result, cancellationToken);
         }
     }

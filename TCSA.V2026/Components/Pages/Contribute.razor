@@ -1,10 +1,11 @@
 @page "/contribute"
+@using System.Globalization
 @using System.Security.Claims
 @using TCSA.V2026.Data.Models
 @using TCSA.V2026.Data.Models.Requests
 @using TCSA.V2026.Services
 
-<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8">
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
     <MudPaper Elevation="2" Class="pa-6" Rounded="true">
         <MudText Typo="Typo.h4">Support The C# Academy</MudText>
         <MudText Typo="Typo.body2" Class="mb-4">
@@ -41,52 +42,72 @@
                                        Striped="true" />
 
                     <MudText Typo="Typo.caption">
-                        @ProgressPercent.ToString("0.#")% of goal
+                        @ProgressPercent.ToString("0.#", CultureInfo.InvariantCulture)% of goal
                     </MudText>
                 }
             </MudStack>
         </MudPaper>
 
-        <MudStack Spacing="2">
-            <MudText Typo="Typo.subtitle2">Choose an amount</MudText>
+        <MudGrid Spacing="3" Class="mt-1">
+            <MudItem xs="12" md="6" Class="d-flex">
+                <MudPaper Outlined="true" Class="pa-5 d-flex flex-column gap-4 flex-grow-1"
+                          Style="min-width: 0; border-top: 4px solid #6172df; background: linear-gradient(#6172df16, transparent), var(--mud-palette-surface);">
+                    <MudText Typo="Typo.h6" Class="d-flex align-center gap-2">
+                        <MudIcon Icon="@Icons.Material.Filled.Coffee" Style="color: #6172df;" />
+                        One-time contribution
+                    </MudText>
+                    <MudGrid Spacing="2">
+                        @foreach (var amt in Presets)
+                        {
+                            <MudItem xs="6" sm="3">
+                                <MudButton FullWidth="true" Color="Color.Primary"
+                                           Variant="@(AmountDollars == amt ? Variant.Filled : Variant.Outlined)"
+                                           OnClick="@(() => SelectPreset(amt))" Disabled="@IsBusy">
+                                    $@amt
+                                </MudButton>
+                            </MudItem>
+                        }
+                    </MudGrid>
 
-            <MudStack Direction="Row" Spacing="1" Wrap="Wrap.Wrap">
-                @foreach (var amt in Presets)
-                {
-                    <MudButton Variant="Variant.Outlined"
-                               Color="Color.Primary"
-                               OnClick="@(() => SelectPreset(amt))"
-                               Disabled="@IsBusy">
-                        $@amt
+                    <MudNumericField T="int" Label="Or enter a custom amount (USD)"
+                                     Min="1" Max="500" @bind-Value="AmountDollars"
+                                     Disabled="@IsBusy" Variant="Variant.Outlined" />
+
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" Class="mt-auto"
+                               Disabled="@IsBusy" OnClick="@(() => DonateAsync(false))"
+                               StartIcon="@Icons.Material.Filled.Favorite">
+                        Contribute with Stripe
                     </MudButton>
-                }
-            </MudStack>
+                </MudPaper>
+            </MudItem>
 
-            <MudNumericField T="int"
-                             Label="Or enter a custom amount (USD)"
-                             Min="1"
-                             Max="500"
-                             @bind-Value="AmountDollars"
-                             Disabled="@IsBusy"
-                             Variant="Variant.Outlined" />
+            <MudItem xs="12" md="6" Class="d-flex">
+                <MudPaper Outlined="true" Class="pa-5 d-flex flex-column gap-4 flex-grow-1"
+                          Style="min-width: 0; border-top: 4px solid #0eaa8b; background: linear-gradient(#0eaa8b19, transparent), var(--mud-palette-surface);">
+                    <MudText Typo="Typo.h6" Class="d-flex align-center gap-2">
+                        <MudIcon Icon="@Icons.Material.Filled.Autorenew" Style="color: #0eaa8b;" />
+                        Monthly support
+                    </MudText>
+                    <MudText Typo="Typo.h4">$1.99 <span class="mud-typography-body1">USD per month</span></MudText>
+                    <MudText Typo="Typo.body2">Your subscription renews automatically each month until canceled.</MudText>
 
-            @if (!string.IsNullOrWhiteSpace(Error))
-            {
-                <MudAlert Severity="Severity.Error" Dense="true">@Error</MudAlert>
-            }
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" Class="mt-auto"
+                               Style="background-color: #087663; color: white;"
+                               Disabled="@IsBusy" OnClick="@(() => DonateAsync(true))">
+                        Subscribe with Stripe
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
 
-            <MudButton Color="Color.Primary"
-                       Variant="Variant.Filled"
-                       Disabled="@IsBusy"
-                       OnClick="DonateAsync"
-                       StartIcon="@Icons.Material.Filled.Favorite">
-                @(IsBusy ? "Redirecting..." : "Contribute with Stripe")
-            </MudButton>
+        @if (!string.IsNullOrWhiteSpace(Error))
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3">@Error</MudAlert>
+        }
 
-            <MudText Typo="Typo.caption" Class="mt-2">
-                Payments are processed by Stripe. We never store your card details.
-            </MudText>
-        </MudStack>
+        <MudText Typo="Typo.caption" Align="Align.Center" Class="mt-4 d-block">
+            @(IsBusy ? "Redirecting to Stripe..." : "Stripe processes all payments in USD. We never store your card details.")
+        </MudText>
     </MudPaper>
 </MudContainer>
 
@@ -114,8 +135,11 @@
     private double ProgressPercent =>
     DonationGoalUsd <= 0m ? 0d : Math.Min(100d, (double)((CurrentDonatedUsd / DonationGoalUsd) * 100m));
 
-    private string CurrentDonatedDisplay => CurrentDonatedUsd.ToString("C0"); 
-    private string GoalDisplay => DonationGoalUsd.ToString("C0");
+    private string CurrentDonatedDisplay => FormatUsd(CurrentDonatedUsd);
+    private string GoalDisplay => FormatUsd(DonationGoalUsd);
+
+    private static string FormatUsd(decimal amount) =>
+        amount.ToString("C", CultureInfo.GetCultureInfo("en-US")) + " USD";
 
     private void SelectPreset(int amount) => AmountDollars = amount;
 
@@ -178,11 +202,11 @@
         }
     }
 
-    private async Task DonateAsync()
+    private async Task DonateAsync(bool isMonthly)
     {
         Error = null;
 
-        if (AmountDollars < 1 || AmountDollars > 500)
+        if (!isMonthly && (AmountDollars < 1 || AmountDollars > 500))
         {
             Error = "Please enter an amount between $1 and $500.";
             return;
@@ -195,12 +219,14 @@
         }
 
         IsBusy = true;
+
         try
         {
             var result = await DonateService.CreateCheckoutAsync(new CreateDonationCheckoutRequest
             {
                 AppUserId = UserId,
                 Email = User.Email,
+                IsMonthly = isMonthly,
                 AmountDollars = AmountDollars,
                 Currency = "usd"
             });
