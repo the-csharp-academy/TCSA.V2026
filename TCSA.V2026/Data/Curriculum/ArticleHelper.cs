@@ -92,7 +92,7 @@ public static class ArticleHelper
                             },
                             new Paragraph
                             {
-                                Body = $"That being said, you will have all the support you need to go from beginner to advanced. You’ll never be alone. If you get lost or stuck during your journey, you’ll always find help in our <a target='_blank' href='{discordLink}'>Discord community</a>. We can offer you a clear pathway, feedback on your work and a supportive community. Let's take a look at how."
+                                Body = $"That being said, you will have all the support you need to go from beginner to advanced. You’ll never be alone. If you get lost or stuck during your journey, you’ll always find help in our <a target='_blank' href='{discordLink}'>Discord community</a>. We can offer you a clear pathway, feedback on your work and a supportive community."
                             },
                             new Paragraph
                             {

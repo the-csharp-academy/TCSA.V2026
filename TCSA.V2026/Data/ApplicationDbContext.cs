@@ -14,7 +14,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public virtual DbSet<Challenge> Challenges { get; set; }
     public virtual DbSet<UserChallenge> UserChallenges { get; set; }
     public virtual DbSet<DailyStreak> DailyStreaks { get; set; }
-    public virtual DbSet<ShowcaseItem> ShowcaseItems { get; set; }
     public virtual DbSet<UserReview> UserReviews { get; set; }
     public virtual DbSet<UserStripe> UserStripe { get; set; }
     public virtual DbSet<UserAccountabilityProject> UserAccountabilityProjects { get; set; }
@@ -123,18 +122,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithOne(u => u.DailyStreak)
             .HasForeignKey<DailyStreak>(ds => ds.AppUserId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<ShowcaseItem>()
-            .HasOne(si => si.ApplicationUser)
-            .WithMany(au => au.ShowcaseItems)
-            .HasForeignKey(si => si.AppUserId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<ShowcaseItem>()
-            .HasOne(si => si.DashboardProject)
-            .WithOne()
-            .HasForeignKey<ShowcaseItem>(si => si.DashboardProjectId)
-            .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<Comments>()
             .HasOne(c => c.AppUser)

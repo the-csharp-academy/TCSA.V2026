@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using TCSA.V2026.Data.Curriculum.ProjectsSubHelpers;
-using TCSA.V2026.Data.DTOs;
 using TCSA.V2026.Data.Helpers;
 using TCSA.V2026.Data.Helpers.ProjectsSubHelpers;
 using TCSA.V2026.Data.Models;
@@ -31,13 +30,6 @@ public static class ProjectHelper
         .. SystemDesignProjectHelper.GetProjects(),
     ];
 
-    private static readonly List<ShowcaseProjectInfo> _allProjectInfos = [.. _allProjects.Select(project => new ShowcaseProjectInfo
-    {
-        Id = project.Id,
-        Title = project.Title,
-        Area = project.Area,
-    })];
-
     public static List<Project> GetProjects() => _allProjects;
 
     public static string GetProjectIconUrl(int? projectId)
@@ -51,6 +43,4 @@ public static class ProjectHelper
         var project = _allProjects.FirstOrDefault(p => p.Id == projectId);
         return project != null ? project.Title : string.Empty;
     }
-
-    public static List<ShowcaseProjectInfo> GetProjectInfos() => _allProjectInfos;
 }

@@ -24,7 +24,6 @@ public class DialogTests : BunitContext
 {
     private readonly Mock<IProjectService> _projectServiceMock = new();
     private readonly Mock<ICommunityService> _communityServiceMock = new();
-    private readonly Mock<IGalleryService> _galleryServiceMock = new();
 
     private const string TestUserId = "test-user-id";
     private const int TestProjectId = 1;
@@ -50,7 +49,6 @@ public class DialogTests : BunitContext
 
         Services.AddSingleton(_projectServiceMock.Object);
         Services.AddSingleton(_communityServiceMock.Object);
-        Services.AddSingleton(_galleryServiceMock.Object);
         Services.AddMudServices();
     }
 
@@ -230,70 +228,6 @@ public class DialogTests : BunitContext
         parameters.Add(x => x.CommunityProject, CommunityProject.TCSA);
         parameters.Add(x => x.CurrentGithubUrl, "https://github.com/the-csharp-academy/TCSA.V2026/pull/1");
         var providerCut = await ShowDialog(parameters);
-
-        // Act
-        providerCut.FindAll("button").Single(b => b.TextContent.Contains("Submit")).Click();
-
-        // Assert
-        var submitButton = providerCut.FindAll("button").Single(b => b.TextContent.Contains("Submit"));
-        Assert.That(submitButton.HasAttribute("disabled"), Is.True);
-    }
-
-    private async Task<IRenderedComponent<MudDialogProvider>> ShowShowcaseDialog()
-    {
-        var testProjects = new List<ShowcaseProjectInfo>
-        {
-            new() { Id = TestProjectId, Title = "Test Project" }
-        };
-
-        var parameters = new DialogParameters<TCSASubmitShowcaseProjectDialog>();
-        parameters.Add(x => x.CurrentUser, _testUser);
-        parameters.Add(x => x.Projects, testProjects);
-
-        var providerCut = await ShowDialog(parameters);
-
-        var mudSelect = providerCut.FindComponent<MudSelect<int>>();
-        await providerCut.InvokeAsync(() => mudSelect.Instance.ValueChanged.InvokeAsync(TestProjectId));
-
-        providerCut.FindAll("input").Last().Change("https://github.com/test/repo");
-
-        return providerCut;
-    }
-
-    [Test]
-    public async Task SubmitShowcaseProjectDialog_SubmitButton_WhenClickedTwiceWhileProcessing_CallsAddItemOnce()
-    {
-        // Arrange
-        var tcs = new TaskCompletionSource<Result>();
-
-        _galleryServiceMock
-            .Setup(s => s.AddItem(It.IsAny<ShowcaseItemDTO>()))
-            .Returns(tcs.Task);
-
-        var providerCut = await ShowShowcaseDialog();
-
-        // Act
-        providerCut.FindAll("button").Single(b => b.TextContent.Contains("Submit")).Click();
-        providerCut.FindAll("button").Single(b => b.TextContent.Contains("Submit")).Click();
-
-        tcs.SetResult(Result.Success());
-        await providerCut.InvokeAsync(() => { });
-
-        // Assert
-        _galleryServiceMock.Verify(s => s.AddItem(It.IsAny<ShowcaseItemDTO>()), Times.Once);
-    }
-
-    [Test]
-    public async Task SubmitShowcaseProjectDialog_SubmitButton_WhileProcessing_IsDisabled()
-    {
-        // Arrange
-        var tcs = new TaskCompletionSource<Result>();
-
-        _galleryServiceMock
-            .Setup(s => s.AddItem(It.IsAny<ShowcaseItemDTO>()))
-            .Returns(tcs.Task);
-
-        var providerCut = await ShowShowcaseDialog();
 
         // Act
         providerCut.FindAll("button").Single(b => b.TextContent.Contains("Submit")).Click();

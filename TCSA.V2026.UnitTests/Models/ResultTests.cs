@@ -86,7 +86,7 @@ public class ResultTests
     [Test]
     public void SuccessOfT_WithReason_ShouldExposeValueAndMessage()
     {
-        var result = Result.Success("item", new Success("Gallery.ItemAdded", "Item added successfully"));
+        var result = Result.Success("item", new Success("Items.Added", "Item added successfully"));
 
         Assert.Multiple(() =>
         {
