@@ -220,15 +220,31 @@ public class ConsoleProjectsHelper
                 {
                     new Paragraph
                     {
-                        Body="It's time to learn how to integrate C# code with a database! In this very simple task you'll build a very simple app that will teach you how to perform <a target='_blank' href='https://en.wikipedia.org/wiki/Create,_read,_update_and_delete'>CRUD operations</a> against a real database. These operations are the base of web-development and you’ll be using them throughout your career in most applications. For this reason, we think it’s very important to do it from the start of your journey."
+                        Body = "It’s time to connect your C# code to a database! You’ll build a habit logger that saves your entries in SQLite so they’re still there the next time you open the app."
                     },
                     new Paragraph
                     {
-                        Body="For that you’ll have to learn very simple <a target='_blank' href='https://en.wikipedia.org/wiki/SQL'>SQL commands</a>. I know it sounds scary, but you’ll be amazed about how little SQL knowledge you need to build a full-stack app. Don’t worry, we will take you by the hand and by the end you’ll have completed your first fully functioning CRUD app. The most common ways of calling a SQL database with C# are through <a target='_blank' href='https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/'>ADO.NET</a>, Dapper and Entity Framework. We will start by using ADO.NET, because it’s the closest to raw SQL."
+                        Body = "Imagine you’re tracking how many glasses of water you drink each day. You’ll create an entry for today, read through past entries, update today’s count after another glass and delete an entry you added by mistake. These four actions are called <a target='_blank' href='https://en.wikipedia.org/wiki/Create,_read,_update_and_delete'>CRUD operations</a> (Create, Read, Update and Delete). You’ll use them throughout your career."
                     },
                     new Paragraph
                     {
-                        Body="If you think this project is too hard for you and you have no idea where to even start, you’re probably right. You might need an extra hand to build a real application on your own. If that’s the case, <a target='_blank' href='https://youtu.be/d1JIJdDVFjs'>watch the video tutorial for this project</a> and then come back and try it again on your own. It’s perfectly ok to feel lost, since most beginner courses don’t actually teach you how to build something. "
+                        Body = "How does your C# code tell SQLite what to do? You’ll write a few commands in <a target='_blank' href='https://en.wikipedia.org/wiki/SQL'>SQL</a>, the language you use to work with a relational database. For example, INSERT adds a row to a table and SELECT retrieves data from it."
+                    },
+                    new Paragraph
+                    {
+                        Body = "To run those commands from C#, you’ll use <a target='_blank' href='https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/'>ADO.NET</a>, a set of .NET classes for working with data. To display your habit history, for example, you’ll open a connection to SQLite, run a SELECT command and use a data reader to go through the results one row at a time. Your C# code will read the date and quantity from each row and display them in the console."
+                    },
+                    new Paragraph
+                    {
+                        Body = "What if you could turn each row into a C# object without reading each column yourself? That’s where an object-relational mapper (ORM) comes in. An ORM can match columns in a table to properties on a C# class. For example, it can turn the rows returned by your query into a list of habit entries, each with its own date and quantity."
+                    },
+                    new Paragraph
+                    {
+                        Body = "Dapper is a lightweight ORM that lets you write your own SQL and maps the results to C# objects for you. Entity Framework Core can also translate queries you write in C# into SQL. We’ll start with ADO.NET so you can see how your app sends commands to the database and gets results back before you let an ORM handle some of that work."
+                    },
+                    new Paragraph
+                    {
+                        Body = "If you’re unsure where to start, that’s perfectly normal. Putting all the pieces together for the first time is a challenge. You can <a target='_blank' href='https://youtu.be/d1JIJdDVFjs'>watch the video tutorial for this project</a> and then try building the app again on your own."
                     },
                     new Paragraph
                     {
