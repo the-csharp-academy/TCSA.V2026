@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
 using Stripe.Checkout;       // UserStripe (you said you already have it)
@@ -39,10 +39,13 @@ public sealed class DonateService : IDonateService
     public async Task<Result<CreateDonationCheckoutResponse>> CreateCheckoutAsync(CreateDonationCheckoutRequest request)
     {
         var validationError = ValidateDonationRequest(request);
-        if (validationError is not null) return Result.Failure<CreateDonationCheckoutResponse>(validationError);
+        if (validationError is not null)
+        {
+            return Result.Failure<CreateDonationCheckoutResponse>(validationError);
+        }
 
-        var currency = NormalizeCurrency(request.Currency);
-        var amountCents = checked(request.AmountDollars * 100);
+        var currency = request.IsMonthly ? "usd" : NormalizeCurrency(request.Currency);
+        var amountCents = request.IsMonthly ? 199 : checked(request.AmountDollars * 100);
 
         await using var db = await _factory.CreateDbContextAsync();
 
@@ -64,7 +67,7 @@ public sealed class DonateService : IDonateService
         db.UserDonations.Add(donation);
         await db.SaveChangesAsync();
 
-        var session = await CreateDonationCheckoutSessionAsync(userStripe.StripeCustomerId, donation, currency);
+        var session = await CreateDonationCheckoutSessionAsync(userStripe.StripeCustomerId, donation, request.IsMonthly);
 
         donation.StripeCheckoutSessionId = session.Id;
         await db.SaveChangesAsync();
@@ -94,16 +97,24 @@ public sealed class DonateService : IDonateService
     private static Error? ValidateDonationRequest(CreateDonationCheckoutRequest request)
     {
         if (request is null)
+        {
             return new Error("Donation.InvalidRequest", "Request cannot be null.");
+        }
 
         if (string.IsNullOrWhiteSpace(request.AppUserId))
+        {
             return new Error("Donation.UserRequired", "AppUserId is required.");
+        }
 
-        if (request.AmountDollars < 1 || request.AmountDollars > 500)
+        if (!request.IsMonthly && (request.AmountDollars < 1 || request.AmountDollars > 500))
+        {
             return new Error("Donation.InvalidAmount", "Contribution amount must be between $1 and $500.");
+        }
 
         if (string.IsNullOrWhiteSpace(request.Email))
+        {
             return new Error("Donation.EmailRequired", "Email is required.");
+        }
 
         return null;
     }
@@ -115,7 +126,10 @@ public sealed class DonateService : IDonateService
     {
         var map = await db.UserStripe.FirstOrDefaultAsync(x => x.AppUserId == appUserId);
 
-        if (map is not null) return map;
+        if (map is not null)
+        {
+            return map;
+        }
 
         map = new UserStripe
         {
@@ -134,7 +148,9 @@ public sealed class DonateService : IDonateService
     private async Task EnsureStripeCustomerAsync(ApplicationDbContext db, UserStripe map, string? email)
     {
         if (!string.IsNullOrWhiteSpace(map.StripeCustomerId))
+        {
             return;
+        }
 
         var customerService = new CustomerService(_stripeClient);
 
@@ -154,7 +170,7 @@ public sealed class DonateService : IDonateService
         await db.SaveChangesAsync();
     }
 
-    private async Task<Session> CreateDonationCheckoutSessionAsync(string stripeCustomerId, UserDonation donation, string currency)
+    private async Task<Session> CreateDonationCheckoutSessionAsync(string stripeCustomerId, UserDonation donation, bool isMonthly)
     {
         var sessionService = new SessionService(_stripeClient);
 
@@ -163,7 +179,15 @@ public sealed class DonateService : IDonateService
 
         return await sessionService.CreateAsync(new SessionCreateOptions
         {
-            Mode = "payment",
+            Mode = isMonthly ? "subscription" : "payment",
+            SubscriptionData = isMonthly ? new SessionSubscriptionDataOptions
+            {
+                Metadata = new()
+                {
+                    ["type"] = "monthly_contribution",
+                    ["contribution_id"] = donation.Id.ToString()
+                }
+            } : null,
             Customer = stripeCustomerId,
             SuccessUrl = successUrl,
             CancelUrl = cancelUrl,
@@ -173,9 +197,10 @@ public sealed class DonateService : IDonateService
                 new SessionLineItemOptions
                 {
                     Quantity = 1,
-                    PriceData = new SessionLineItemPriceDataOptions
+                    Price = isMonthly ? _stripeOptions.MonthlyCoffeePriceId : null,
+                    PriceData = isMonthly ? null : new SessionLineItemPriceDataOptions
                     {
-                        Currency = currency,
+                        Currency = donation.Currency,
                         UnitAmount = donation.AmountCents,
                         ProductData = new SessionLineItemPriceDataProductDataOptions
                         {
@@ -191,7 +216,7 @@ public sealed class DonateService : IDonateService
                 ["contribution_id"] = donation.Id.ToString(),
                 ["app_user_id"] = donation.AppUserId,
                 ["amount_cents"] = donation.AmountCents.ToString(),
-                ["currency"] = currency
+                ["currency"] = donation.Currency
             }
         });
     }
