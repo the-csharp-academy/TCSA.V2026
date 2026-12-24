@@ -1,0 +1,129 @@
+<section class="rh">
+    <div class="rh-copy">
+        <span class="rh-eyebrow">The C# Academy roadmap</span>
+        <h1 class="mud-primary-text">Learn C# by building real projects, one belt at a time</h1>
+        <p class="rh-lead">
+            Whether you’re new to coding or already experienced, build real C# projects at your own pace, from your first program to cloud deployment and the Flagship project. Follow the ten-belt roadmap to grow your skills and portfolio.
+        </p>
+        <ul class="rh-facts">
+            <li><MudIcon Icon="@Icons.Material.Outlined.EmojiEvents" Size="Size.Small" aria-hidden="true" />10 belts, White to Black</li>
+            <li><MudIcon Icon="@Icons.Material.Outlined.RateReview" Size="Size.Small" aria-hidden="true" />Real code reviews</li>
+            <li><MudIcon Icon="@Icons.Material.Outlined.Public" Size="Size.Small" aria-hidden="true" />Free forever</li>
+        </ul>
+        <CtaButtons />
+    </div>
+
+    <ol class="rh-ladder" aria-hidden="true">
+        @foreach (var b in BeltCatalog.All.Reverse())
+        {
+            <li class="@b.Css"><img src="@b.Image" alt="" /><span>@b.Name</span></li>
+        }
+        <li class="rh-white"><img src="/img/Belts/white-belt.png" alt="" /><span>White Belt &middot; you start here</span></li>
+    </ol>
+</section>
+
+<style>
+    .rh {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+        gap: 2.5rem;
+        align-items: center;
+        margin: 1.5rem 0 3rem;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        border-radius: 28px;
+        border: 1px solid rgba(var(--mud-palette-primary-rgb), .2);
+        background: radial-gradient(circle at top right, rgba(var(--mud-palette-secondary-rgb), .14), transparent 55%), linear-gradient(140deg, var(--mud-palette-surface), rgba(var(--mud-palette-primary-rgb), .08));
+    }
+
+    .rh-eyebrow {
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--mud-palette-primary);
+    }
+
+    .rh h1 {
+        margin: .6rem 0 1rem;
+        font-size: clamp(2rem, 4.2vw, 3rem);
+        line-height: 1.12;
+        letter-spacing: -.02em;
+        font-weight: 800;
+        text-wrap: balance;
+    }
+
+    .rh-lead {
+        max-width: 56ch;
+        margin: 0 0 1.25rem;
+        font-size: 1.1rem;
+        line-height: 1.65;
+        color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+    }
+
+    .rh-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1.25rem;
+        margin: 0 0 1.75rem;
+        padding: 0;
+        list-style: none;
+        font-weight: 600;
+    }
+
+        .rh-facts li {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+        }
+
+        .rh-facts .mud-icon-root { color: var(--mud-palette-primary); }
+
+    .rh-ladder {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .rh-ladder li {
+            --accent: #667085;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .35rem .8rem;
+            border-radius: 10px;
+            border-left: 6px solid var(--accent);
+            background: var(--mud-palette-surface);
+            font-size: .85rem;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(15,23,42,.07);
+        }
+
+            .rh-ladder li:nth-child(odd) { margin-left: .8rem; }
+
+        .rh-ladder img {
+            width: 38px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .rh-ladder .rh-white { --accent: #CBD5E1; }
+
+    .custom-color-green { --accent: #15803d; }
+    .custom-color-olivegreen { --accent: #647a2f; }
+    .custom-color-yellow { --accent: #c58b00; }
+    .custom-color-orange { --accent: #e36014; }
+    .custom-color-red { --accent: #cf3f46; }
+    .custom-color-purple { --accent: #7e4bc4; }
+    .custom-color-brown { --accent: #8b5e3c; }
+    .custom-color-gray { --accent: #667085; }
+    .custom-color-blue { --accent: #2563b8; }
+    .custom-color-black { --accent: #252936; }
+
+    @@media (max-width: 900px) {
+        .rh { grid-template-columns: 1fr; }
+        .rh-ladder { display: none; }
+    }
+</style>

@@ -5,6 +5,9 @@ using TCSA.V2026.Data.Helpers;
 using TCSA.V2026.Data.Models;
 using TCSA.V2026.Helpers;
 
+using Microsoft.Extensions.Options;
+using TCSA.V2026.Data.Models.Options;
+
 namespace TCSA.V2026.UnitTests.Helpers;
 
 [TestFixture]
@@ -13,11 +16,8 @@ public class PointsHelperTests
     [SetUp]
     public void SetUp()
     {
-        var mockConfig = new Mock<IConfiguration>();
-        mockConfig.Setup(c => c["LinkProvider:DiscordLink"]).Returns("https://discord.gg/test");
-
         ServiceProviderAccessor.ServiceProvider = new ServiceCollection()
-            .AddSingleton(mockConfig.Object)
+            .AddSingleton<IOptions<LinksOptions>>(Options.Create(new LinksOptions { Discord = "https://discord.gg/test" }))
             .BuildServiceProvider();
     }
 

@@ -18,6 +18,7 @@ public interface IPeerReviewService
     Task<List<PeerReviewDisplay>> GetProjectsForPeerReview(string userId);
     Task<Result> AssignUserToCodeReview(string userId, int id);
     Task<Result> ReleaseUserFromCodeReview(string userId, int id);
+    Task<Result> MarkChangesRequested(string reviewerId, int dashboardProjectId);
     Task<Result> MarkCodeReviewAsCompleted(string reviewerId, int dashboardProjectId);
     Task<int> GetCompletedReviewsCount(string userId, CancellationToken cancellationToken = default);
 }
@@ -191,6 +192,31 @@ public class PeerReviewService(
         using var context = _factory.CreateDbContext();
         return await context.UserActivity
             .CountAsync(a => a.AppUserId == userId && a.ActivityType == ActivityType.CodeReviewCompleted, cancellationToken);
+    }
+
+    public async Task<Result> MarkChangesRequested(string reviewerId, int dashboardProjectId)
+    {
+        try
+        {
+            using var context = _factory.CreateDbContext();
+            var requestedAt = DateTimeOffset.UtcNow;
+            var updated = await context.DashboardProjects
+                .Where(p => p.Id == dashboardProjectId && p.IsPendingReview && !p.IsCompleted && !p.IsArchived
+                    && p.DateRequestedChange == default
+                    && context.UserReviews.Any(r => r.DashboardProjectId == p.Id && r.AppUserId == reviewerId))
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.DateRequestedChange, requestedAt));
+
+            if (updated == 0)
+            {
+                return Result.Failure(new Error("PeerReview.Unavailable", "The review status or assignment has already changed."));
+            }
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure(new Error("PeerReview.Unexpected", ex.Message));
+        }
     }
 
     public async Task<Result> MarkCodeReviewAsCompleted(string reviewerId, int dashboardProjectId)

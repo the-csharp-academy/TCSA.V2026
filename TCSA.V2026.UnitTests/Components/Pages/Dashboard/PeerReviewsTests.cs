@@ -13,6 +13,9 @@ using TCSA.V2026.Data.Models;
 using TCSA.V2026.Data.Models.Responses;
 using TCSA.V2026.Services;
 
+using Microsoft.Extensions.Options;
+using TCSA.V2026.Data.Models.Options;
+
 namespace TCSA.V2026.UnitTests.Components.Pages.Dashboard;
 
 [TestFixture]
@@ -63,11 +66,8 @@ public class PeerReviewsTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
 
-        var mockConfig = new Mock<IConfiguration>();
-        mockConfig.Setup(c => c["LinkProvider:DiscordLink"]).Returns("https://discord.gg/test");
-
         ServiceProviderAccessor.ServiceProvider = new ServiceCollection()
-            .AddSingleton(mockConfig.Object)
+            .AddSingleton<IOptions<LinksOptions>>(Options.Create(new LinksOptions { Discord = "https://discord.gg/test" }))
             .BuildServiceProvider();
 
         Services.AddSingleton(_badgeServiceMock.Object);
@@ -85,8 +85,35 @@ public class PeerReviewsTests : BunitContext
         authContext.SetClaims(new Claim(ClaimTypes.NameIdentifier, userId));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ReviewCardOnlyShowsChipAndBorderForRequestedChanges(bool requested)
+    {
+        AuthorizeAs(TestUserId);
+        Render<MudPopoverProvider>();
+        _unassignedProject.ChangesRequested = requested;
+        _userServiceMock.Setup(s => s.GetUserById(TestUserId)).ReturnsAsync(_yellowBeltUser);
+        _peerReviewServiceMock.Setup(s => s.GetProjectsForPeerReview(TestUserId)).ReturnsAsync([_unassignedProject]);
+
+        var card = Render<PeerReviews>().Find(".peer-review-card");
+
+        Assert.That(card.QuerySelector("button[aria-label='Changes requested']"), Is.Null);
+        var style = card.GetAttribute("style") ?? string.Empty;
+
+        if (requested)
+        {
+            Assert.That(style, Does.Contain("border: 2px solid var(--mud-palette-error)"));
+            Assert.That(card.QuerySelector(".mud-chip")?.TextContent.Trim(), Is.EqualTo("Changes requested"));
+        }
+        else
+        {
+            Assert.That(style, Does.Not.Contain("border:"));
+            Assert.That(card.QuerySelector(".mud-chip"), Is.Null);
+        }
+    }
+
     [Test]
-    public async Task PickButton_WhenClickedTwiceWhileProcessing_CallsAssignUserToCodeReviewOnce()
+    public async Task AssignYourselfButton_WhenClickedTwiceWhileProcessing_CallsAssignUserToCodeReviewOnce()
     {
         // Arrange
         var tcs = new TaskCompletionSource<Result>();
@@ -109,8 +136,8 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Pick")).Click();
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Pick")).Click();
+        cut.Find("button[aria-label='Assign yourself']").Click();
+        cut.Find("button[aria-label='Assign yourself']").Click();
 
         tcs.SetResult(Result.Success());
         await cut.InvokeAsync(() => { });
@@ -122,7 +149,7 @@ public class PeerReviewsTests : BunitContext
     }
 
     [Test]
-    public void PickButton_WhileProcessing_IsDisabled()
+    public void AssignYourselfButton_WhileProcessing_IsDisabled()
     {
         // Arrange
         var tcs = new TaskCompletionSource<Result>();
@@ -145,11 +172,11 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Pick")).Click();
+        cut.Find("button[aria-label='Assign yourself']").Click();
 
         // Assert
-        var pickButton = cut.FindAll("button").Single(b => b.TextContent.Contains("Pick"));
-        Assert.That(pickButton.HasAttribute("disabled"), Is.True);
+        var assignButton = cut.Find("button[aria-label='Assign yourself']");
+        Assert.That(assignButton.HasAttribute("disabled"), Is.True);
     }
 
     [Test]
@@ -176,8 +203,8 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Drop")).Click();
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Drop")).Click();
+        cut.Find("button[aria-label='Drop']").Click();
+        cut.Find("button[aria-label='Drop']").Click();
 
         tcs.SetResult(Result.Success());
         await cut.InvokeAsync(() => { });
@@ -212,15 +239,46 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Drop")).Click();
+        cut.Find("button[aria-label='Drop']").Click();
 
         // Assert
-        var dropButton = cut.FindAll("button").Single(b => b.TextContent.Contains("Drop"));
+        var dropButton = cut.Find("button[aria-label='Drop']");
         Assert.That(dropButton.HasAttribute("disabled"), Is.True);
     }
 
     [Test]
-    public async Task TickButton_WhenClickedTwiceWhileProcessing_CallsMarkCodeReviewAsCompletedOnce()
+    public void ChangesRequestedRefreshesAssignedReviewWithoutApproving()
+    {
+        AuthorizeAs(TestUserId);
+        Render<MudPopoverProvider>();
+        _userServiceMock.Setup(s => s.GetUserById(TestUserId)).ReturnsAsync(_yellowBeltUser);
+        var updated = new PeerReviewDisplay
+        {
+            DashboardProjectId = TestDashboardProjectId,
+            IsAssigned = true,
+            ChangesRequested = true,
+            GithubUrl = _assignedProject.GithubUrl,
+            Title = _assignedProject.Title
+        };
+
+        _peerReviewServiceMock.SetupSequence(s => s.GetProjectsForPeerReview(TestUserId))
+            .ReturnsAsync(new List<PeerReviewDisplay> { _assignedProject })
+            .ReturnsAsync(new List<PeerReviewDisplay> { updated });
+        _peerReviewServiceMock.Setup(s => s.MarkChangesRequested(TestUserId, TestDashboardProjectId))
+            .ReturnsAsync(Result.Success());
+
+        var cut = Render<PeerReviews>();
+        cut.Find("button[aria-label='Changes requested']").Click();
+
+        Assert.That(cut.Find(".peer-review-card .mud-chip").TextContent.Trim(), Is.EqualTo("Changes requested"));
+        Assert.That(cut.FindAll("button[aria-label='Changes requested']"), Is.Empty);
+        Assert.That(cut.FindAll("button[aria-label='Approve']"), Has.Count.EqualTo(1));
+        _peerReviewServiceMock.Verify(s => s.MarkChangesRequested(TestUserId, TestDashboardProjectId), Times.Once);
+        _peerReviewServiceMock.Verify(s => s.MarkCodeReviewAsCompleted(TestUserId, TestDashboardProjectId), Times.Never);
+    }
+
+    [Test]
+    public async Task ApproveButton_WhenClickedTwiceWhileProcessing_CallsMarkCodeReviewAsCompletedOnce()
     {
         // Arrange
         var tcs = new TaskCompletionSource<Result>();
@@ -243,8 +301,8 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Tick")).Click();
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Tick")).Click();
+        cut.Find("button[aria-label='Approve']").Click();
+        cut.Find("button[aria-label='Approve']").Click();
 
         tcs.SetResult(Result.Success());
         await cut.InvokeAsync(() => { });
@@ -256,7 +314,7 @@ public class PeerReviewsTests : BunitContext
     }
 
     [Test]
-    public void TickButton_WhileProcessing_IsDisabled()
+    public void ApproveButton_WhileProcessing_IsDisabled()
     {
         // Arrange
         var tcs = new TaskCompletionSource<Result>();
@@ -279,10 +337,10 @@ public class PeerReviewsTests : BunitContext
         var cut = Render<PeerReviews>();
 
         // Act
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Tick")).Click();
+        cut.Find("button[aria-label='Approve']").Click();
 
         // Assert
-        var tickButton = cut.FindAll("button").Single(b => b.TextContent.Contains("Tick"));
-        Assert.That(tickButton.HasAttribute("disabled"), Is.True);
+        var approveButton = cut.Find("button[aria-label='Approve']");
+        Assert.That(approveButton.HasAttribute("disabled"), Is.True);
     }
 }

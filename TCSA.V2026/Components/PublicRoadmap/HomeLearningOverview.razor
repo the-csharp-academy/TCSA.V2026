@@ -1,0 +1,136 @@
+@using TCSA.V2026.Data.DTOs
+@using TCSA.V2026.Data.Models
+
+<div class="mt-10 hd-wrap"><HowItWorksSection /></div>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-12 section-panel section-panel-soft">
+    <h2 class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
+        style="font-weight: 500;">
+        Ten belts, one path
+    </h2>
+    <p class="hd-sub">Complete each belt's requirements to unlock the next automatically. From Red Belt onward, those requirements also include reviewing other learners' code and contributing to the Academy.</p>
+
+    <ol class="hd-strip">
+        @foreach (var b in BeltCatalog.All)
+        {
+            <li>
+                <a class="hd-belt @b.Css" href="@($"/roadmap#{b.Anchor}")">
+                    <img src="@b.Image" alt="" />
+                    <b>@b.Name</b>
+                    <span>@b.Copy.Headline</span>
+                </a>
+            </li>
+        }
+    </ol>
+
+    <div class="hd-cta">
+        <a class="hd-link" href="/roadmap">See the full roadmap<MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" aria-hidden="true" /></a>
+    </div>
+</MudContainer>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-12 section-panel section-panel-soft">
+    <HomeTopicExplorer Articles="Articles" Projects="Projects" Areas="Areas" />
+</MudContainer>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-12"><RoadmapCtaPanel /></MudContainer>
+
+@code {
+    [Parameter, EditorRequired] public List<Article> Articles { get; set; } = new();
+    [Parameter, EditorRequired] public List<Project> Projects { get; set; } = new();
+    [Parameter, EditorRequired] public List<IndexAreaInfo> Areas { get; set; } = new();
+}
+
+<style>
+    .hd-wrap { max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
+
+    .hd-sub {
+        max-width: 62ch;
+        margin: 0 auto 1.5rem;
+        text-align: center;
+        color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+        line-height: 1.6;
+    }
+
+    .hd-strip {
+        display: grid;
+        gap: .8rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .hd-belt {
+        --accent: #667085;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .35rem;
+        height: 100%;
+        padding: .9rem .7rem;
+        text-align: center;
+        text-decoration: none;
+        color: inherit;
+        border-radius: 14px;
+        border-bottom: 5px solid var(--accent);
+        background: var(--mud-palette-surface);
+        box-shadow: 0 6px 16px rgba(15,23,42,.08);
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .hd-belt:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(15,23,42,.16);
+        }
+
+        .hd-belt:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 3px; }
+
+        .hd-belt img {
+            width: 72px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .hd-belt span {
+            font-size: .8rem;
+            line-height: 1.35;
+            color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+        }
+
+    .hd-cta {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+
+    .hd-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        min-height: 44px;
+        padding: .5rem 1.1rem;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--mud-palette-primary);
+        border: 2px solid var(--mud-palette-primary);
+        border-radius: 10px;
+    }
+
+        .hd-link:hover { background: rgba(var(--mud-palette-primary-rgb), .1); }
+        .hd-link:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 3px; }
+
+    .custom-color-green { --accent: #15803d; }
+    .custom-color-olivegreen { --accent: #647a2f; }
+    .custom-color-yellow { --accent: #c58b00; }
+    .custom-color-orange { --accent: #e36014; }
+    .custom-color-red { --accent: #cf3f46; }
+    .custom-color-purple { --accent: #7e4bc4; }
+    .custom-color-brown { --accent: #8b5e3c; }
+    .custom-color-gray { --accent: #667085; }
+    .custom-color-blue { --accent: #2563b8; }
+    .custom-color-black { --accent: #252936; }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .hd-belt { transition: none; }
+        .hd-belt:hover { transform: none; }
+    }
+</style>

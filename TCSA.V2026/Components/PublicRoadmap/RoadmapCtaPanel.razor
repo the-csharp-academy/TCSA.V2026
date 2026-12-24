@@ -1,0 +1,121 @@
+@{ var first = BeltCatalog.All[0]; }
+<section class="cp" aria-labelledby="cp-title">
+    <div class="cp-copy">
+        <span class="cp-eyebrow">Where to start</span>
+        <h2 id="cp-title">Your first belt is @first.Projects.Count steps away</h2>
+        <p>
+            Green is the first belt. It covers how the Academy works, getting set up, the freeCodeCamp C# certificate and a first project.
+            Finish these and the belt is awarded automatically.
+        </p>
+        <CtaButtons OnDark="true" />
+        <p class="cp-note">Free forever. Your progress is saved to your account.</p>
+    </div>
+
+    <ol class="cp-steps">
+        @for (int i = 0; i < first.Projects.Count; i++)
+        {
+            var t = first.Projects[i];
+            <li>
+                <span class="cp-num" aria-hidden="true">@(i + 1)</span>
+                <img src="@($"/img/icons/{t.IconUrl}")" alt="" />
+                <a href="@BeltCatalog.Link(t)">@t.Name</a>
+            </li>
+        }
+    </ol>
+</section>
+
+<style>
+    .cp {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        gap: 2rem;
+        align-items: center;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        border-radius: 28px;
+        color: #fff;
+        background: radial-gradient(circle at top left, rgba(251,191,36,.18), transparent 45%), linear-gradient(135deg, #1C236D, #2A1B5E 70%, #832A77);
+        box-shadow: 0 20px 44px rgba(28,35,109,.35);
+    }
+
+    .cp-eyebrow {
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: #FCD34D;
+    }
+
+    .cp h2 {
+        margin: .5rem 0 .8rem;
+        font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+        line-height: 1.15;
+        font-weight: 800;
+        text-wrap: balance;
+    }
+
+    .cp p {
+        margin: 0 0 1.4rem;
+        max-width: 52ch;
+        line-height: 1.65;
+        color: rgba(255,255,255,.88);
+    }
+
+    .cp .cp-note {
+        margin: 1rem 0 0;
+        font-size: .88rem;
+        color: rgba(255,255,255,.8);
+    }
+
+    .cp-steps {
+        display: grid;
+        gap: .55rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .cp-steps li {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .6rem .9rem;
+            border-radius: 14px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.18);
+        }
+
+        .cp-steps img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #fff;
+            padding: 3px;
+        }
+
+        .cp-steps a {
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .cp-steps a:hover { text-decoration: underline; }
+            .cp-steps a:focus-visible { outline: 3px solid #FBBF24; outline-offset: 3px; border-radius: 4px; }
+
+    .cp-num {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: .8rem;
+        font-weight: 800;
+        color: #111827;
+        background: #FBBF24;
+    }
+
+    @@media (max-width: 900px) {
+        .cp { grid-template-columns: 1fr; }
+    }
+</style>

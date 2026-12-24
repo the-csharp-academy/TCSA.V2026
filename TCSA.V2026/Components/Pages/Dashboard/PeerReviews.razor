@@ -25,83 +25,87 @@
     }
     else
     {
-        if(User != null && User.Level >= Level.Yellow) 
+        if (User != null && User.Level >= Level.Yellow)
         {
-        @* <MudText>LoadTime: @LoadTime.TotalSeconds.ToString()</MudText> *@
-        if (AvailableProjects != null && AvailableProjects.Count > 0)
-        {
-            @foreach (var project in AvailableProjects)
+            if (AvailableProjects != null)
             {
-                <MudCard Class="mt-1 mb-1 peer-review-card">
-                    <MudCardHeader>
-                        <CardHeaderAvatar>
-                            <MudImage ObjectFit="ObjectFit.Contain" Width="40" Src="@($"img/icons/{project.IconUrl}")" Alt="..." />
-                        </CardHeaderAvatar>
-                        <CardHeaderContent>
-                            <MudGrid Style="align-self: flex-start;">
-                                <MudItem xs="2" Class="d-flex align-center justify-center">
-                                    <MudLink Href="@($"project/{project.ProjectId}/{project.ProjectSlug}")"
-                                             Target="_blank"
-                                             Style="@($"font-weight:bolder; color:{Colors.DeepPurple.Lighten1} !important")">
-                                        @project.Title
-                                    </MudLink>
-                                </MudItem>
-                                <MudItem xs="2" Class="d-flex align-center justify-center">
-                                    <MudText>@project.Name</MudText>
-                                </MudItem>
-                                <MudItem xs="1" Class="d-flex align-center justify-center gap-1">
-                                    <MudImage Src="img/experience.png" Alt="XP" Width="30" />
-                                    <MudText>@project.ExperiencePoints</MudText>
-                                </MudItem>
-                                <MudItem xs="4" Class="d-flex align-center justify-center">
-                                    <MudText Style="@(project.DurationOpen.TotalDays > 7 ? "color: red" : "")">
-                                        @TimeSpanFormatter.FormatDurationOpen(project.DurationOpen)
-                                    </MudText>
-                                </MudItem>
-                                <MudItem xs="3" Class="d-flex align-center justify-center">
-                                        <MudButton Size="@Size.Small"
-                                                   Class="mr-1"
-                                                   Variant="@Variant.Filled"
-                                                   Color="@Color.Warning"
-                                                   OnClick="@(() => JS.InvokeVoidAsync("window.open", project.GithubUrl, "_blank", "noopener,noreferrer"))"
-                                                   StartIcon="fas fa-eye">
-                                            View
-                                        </MudButton>
-                                    @if (!project.IsAssigned)
-                                    {
-                                        <MudButton Size="@Size.Small"
-                                                   Variant="@Variant.Filled"
-                                                   Color="@Color.Primary"
-                                                   Disabled="@_processingIds.Contains(project.DashboardProjectId)"
-                                                   OnClick="@(() => AssignMyself(project.DashboardProjectId))"
-                                                   StartIcon="fas fa-hand-point-up">
-                                            Pick
-                                        </MudButton>
-                                    }
-                                    else
-                                    {
-                                        <MudButton Size="@Size.Small"
-                                                   Variant="@Variant.Filled"
-                                                   Color="@Color.Error"
-                                                   Disabled="@_processingIds.Contains(project.DashboardProjectId)"
-                                                   OnClick="@(() => ReleaseMyself(project.DashboardProjectId))"
-                                                   StartIcon="@Icons.Material.Filled.Close">
-                                            Drop
-                                        </MudButton>
-                                        <MudButton Size="@Size.Small"
-                                                   Variant="@Variant.Filled"
-                                                   Color="@Color.Success"
-                                                   Disabled="@_processingIds.Contains(project.DashboardProjectId)"
-                                                   OnClick="@(() => MarkAsComplete(project.DashboardProjectId))"
-                                                   StartIcon="@Icons.Material.Filled.ThumbUp">
-                                            Tick
-                                        </MudButton>
-                                    }
-                                </MudItem>
-                            </MudGrid>
-                        </CardHeaderContent>
-                    </MudCardHeader>
-                </MudCard>
+                @foreach (var project in AvailableProjects)
+                {
+                    var cardStyle = project.ChangesRequested ? "border: 2px solid var(--mud-palette-error);" : null;
+
+                    <MudCard Class="my-1 peer-review-card" Style="@cardStyle">
+                        <div class="peer-review-grid pa-3">
+                            <div class="d-flex align-center gap-3">
+                                <MudImage Width="40" Src="@($"img/icons/{project.IconUrl}")" Alt="" />
+                                <MudLink Href="@($"project/{project.ProjectId}/{project.ProjectSlug}")" Target="_blank"
+                                         Typo="Typo.h6" Color="Color.Primary" Style="overflow-wrap: anywhere;">
+                                    @project.Title
+                                </MudLink>
+                            </div>
+                            <MudText Class="peer-review-student">@project.Name</MudText>
+                            <div class="d-flex align-center gap-1">
+                                <MudImage Src="img/experience.png" Alt="XP" Width="30" />
+                                <MudText>@project.ExperiencePoints</MudText>
+                            </div>
+                            <MudText Class="d-flex align-center gap-1" Color="@(project.DurationOpen.TotalDays > 7 ? Color.Error : Color.Inherit)">
+                                <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" aria-hidden="true" />
+                                @TimeSpanFormatter.FormatDurationOpen(project.DurationOpen)
+                            </MudText>
+                            <div class="peer-review-status">
+                                @if (project.ChangesRequested)
+                                {
+                                    <MudChip T="string" Class="ma-0" Color="Color.Error" Variant="Variant.Filled">Changes requested</MudChip>
+                                }
+                                else if (project.IsAssigned)
+                                {
+                                    <MudTooltip Text="Changes requested" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.RateReview" aria-label="Changes requested"
+                                                       Variant="Variant.Filled" Color="Color.Warning"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => MarkChangesRequested(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                            <div class="peer-review-open">
+                                <MudTooltip Text="View submission" Placement="Placement.Top">
+                                    <MudIconButton Icon="@Icons.Material.Filled.OpenInNew" aria-label="View submission"
+                                                   Href="@project.GithubUrl" Target="_blank" rel="noopener noreferrer"
+                                                   Variant="Variant.Outlined" Color="Color.Primary" />
+                                </MudTooltip>
+                            </div>
+                            <div class="peer-review-drop">
+                                @if (project.IsAssigned)
+                                {
+                                    <MudTooltip Text="Drop" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Close" aria-label="Drop"
+                                                       Variant="Variant.Filled" Color="Color.Error"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => ReleaseMyself(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                            <div class="peer-review-decision">
+                                @if (!project.IsAssigned)
+                                {
+                                    <MudTooltip Text="Assign yourself" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.PanTool" aria-label="Assign yourself"
+                                                       Variant="Variant.Filled" Color="Color.Primary"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => AssignMyself(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                                else
+                                {
+                                    <MudTooltip Text="Approve" Placement="Placement.Top">
+                                        <MudIconButton Icon="@Icons.Material.Filled.ThumbUp" aria-label="Approve"
+                                                       Variant="Variant.Filled" Color="Color.Success"
+                                                       Disabled="@_processingIds.Contains(project.DashboardProjectId)"
+                                                       OnClick="@(() => MarkAsComplete(project.DashboardProjectId))" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                        </div>
+                    </MudCard>
                 }
             }
         }
@@ -122,7 +126,6 @@
     [Inject] private IPeerReviewService PeerReviewService { get; set; }
     [Inject] private IPeerReviewPublisher Publisher { get; set; }
     [Inject] private ISnackbar Snackbar { get; set; }
-    [Inject] private IJSRuntime JS { get; set; }
 
     private List<Project>? projects;
 
@@ -162,7 +165,10 @@
 
     private async Task OnReviewCompletedAsync(ReviewCompletedEvent @event)
     {
-        if (@event.ReviewerId != UserId) return;
+        if (@event.ReviewerId != UserId)
+        {
+            return;
+        }
 
         await InvokeAsync(async () =>
         {
@@ -184,7 +190,10 @@
 
     private async Task AssignMyself(int dashboardProjectId)
     {
-        if (!_processingIds.Add(dashboardProjectId)) return;
+        if (!_processingIds.Add(dashboardProjectId))
+        {
+            return;
+        }
 
         try
         {
@@ -210,7 +219,10 @@
 
     private async Task ReleaseMyself(int dashboardProjectId)
     {
-        if (!_processingIds.Add(dashboardProjectId)) return;
+        if (!_processingIds.Add(dashboardProjectId))
+        {
+            return;
+        }
 
         try
         {
@@ -234,9 +246,40 @@
         }
     }
 
+    private async Task MarkChangesRequested(int dashboardProjectId)
+    {
+        if (!_processingIds.Add(dashboardProjectId))
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await PeerReviewService.MarkChangesRequested(UserId, dashboardProjectId);
+
+            if (result.IsSuccess)
+            {
+                Snackbar.Add("Dashboard updated to Changes requested.", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(result.Message, Severity.Error);
+            }
+
+            AvailableProjects = await PeerReviewService.GetProjectsForPeerReview(UserId);
+        }
+        finally
+        {
+            _processingIds.Remove(dashboardProjectId);
+        }
+    }
+
     private async Task MarkAsComplete(int dashboardProjectId)
     {
-        if (!_processingIds.Add(dashboardProjectId)) return;
+        if (!_processingIds.Add(dashboardProjectId))
+        {
+            return;
+        }
 
         try
         {

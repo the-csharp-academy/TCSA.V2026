@@ -2,6 +2,7 @@
 
 public class PeerReviewDisplay
 {
+    public bool ChangesRequested { get; set; }
     public bool IsAssigned { get; set; }
     public string Title { get; set; }
     public string Name { get; set; }

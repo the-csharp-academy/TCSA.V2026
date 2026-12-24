@@ -1,0 +1,51 @@
+<section class="proto-how">
+    <h2 class="mud-typography-h4 mud-primary-text mud-typography-align-center mb-2"
+        style="font-weight: 500;">
+        How it works
+    </h2>
+    <MudText Align="Align.Center" Style="color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent)" Class="mb-6">Three things run through the whole roadmap.</MudText>
+    <div class="proto-how-grid">
+        <div class="proto-how-card">
+            <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Large" Color="Color.Primary" />
+            <h3>Earn belts</h3>
+            <p>Each belt is a set of articles and projects. Finish them and the next belt is awarded automatically. There are ten, from White to Black.</p>
+        </div>
+        <div class="proto-how-card">
+            <MudIcon Icon="@Icons.Material.Filled.RateReview" Size="Size.Large" Color="Color.Primary" />
+            <h3>Review each other's code</h3>
+            <p>From Red Belt onward, code reviews count toward your belt. Submit your project for feedback from the Academy's owner and fellow learners, and review other learners' projects in turn. See <a href="/article/52/code-reviews">how to submit a project</a> and read the <a href="/article/57/review-guidelines">review guidelines</a>.</p>
+        </div>
+        <div class="proto-how-card">
+            <MudIcon Icon="@Icons.Material.Filled.Diversity3" Size="Size.Large" Color="Color.Primary" />
+            <h3>Contribute to the platform</h3>
+            <p>From Red Belt onward, contribute by working on issues in the Academy's open-source platform. These are real contributions to the codebase, and the number required grows as you progress. <a href="/article/30008/contributing-csharp-academy">Learn how to contribute to The C# Academy</a>.</p>
+        </div>
+    </div>
+</section>
+
+<style>
+    .proto-how-grid {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .proto-how-card {
+        padding: 1.4rem;
+        border-radius: 18px;
+        border: 1px solid var(--mud-palette-lines-default);
+        background: var(--mud-palette-surface);
+        box-shadow: 0 8px 24px rgba(15,23,42,.06);
+    }
+
+        .proto-how-card h3 {
+            margin: .6rem 0 .4rem;
+            font-size: 1.15rem;
+        }
+
+        .proto-how-card p {
+            margin: 0;
+            color: color-mix(in srgb, var(--mud-palette-text-primary) 80%, transparent);
+            line-height: 1.6;
+        }
+</style>

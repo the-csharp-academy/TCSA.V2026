@@ -1,0 +1,19 @@
+@page "/roadmap"
+@using TCSA.V2026.Components.PublicRoadmap
+
+<PageTitle>Roadmap | The C# Academy</PageTitle>
+<HeadContent>
+    <meta name="description" content="Ten belts take you from your first C# program to a deployed Flagship project. See every project, code review and community issue, and start free." />
+</HeadContent>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pb-16">
+    <RoadmapHero />
+
+    <HowItWorksSection />
+
+    <div class="mt-12"><BeltExplorer Belts="BeltCatalog.All" /></div>
+
+    <div class="mt-12"><OptionalPathsSection /></div>
+
+    <div class="mt-12"><RoadmapCtaPanel /></div>
+</MudContainer>

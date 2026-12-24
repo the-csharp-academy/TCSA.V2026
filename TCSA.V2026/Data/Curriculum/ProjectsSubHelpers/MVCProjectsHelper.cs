@@ -1,5 +1,6 @@
 ﻿using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.Models;
+using TCSA.V2026.Data.Models.Options;
 using TCSA.V2026.Data.Models.LanguageModels;
 using TCSA.V2026.Helpers;
 
@@ -7,16 +8,7 @@ namespace TCSA.V2026.Data.Helpers.ProjectsSubHelpers;
 
 internal static class MVCProjectsHelper
 {
-    private static readonly IConfiguration Configuration;
-    private static readonly string DiscordLink;
-
-    static MVCProjectsHelper()
-    {
-        Configuration = ServiceProviderAccessor.ServiceProvider.GetService<IConfiguration>();
-        DiscordLink = Configuration["LinkProvider:DiscordLink"];
-    }
-
-    internal static List<Project> GetProjects()
+    internal static List<Project> GetProjects(LinksOptions links)
     {
         return new List<Project>
         {
@@ -141,7 +133,7 @@ internal static class MVCProjectsHelper
                     "<a href='https://www.guru99.com/mvc-vs-mvvm.html'>MVC vs MVVM Article</a>",
                     "<a href='https://www.youtube.com/watch?v=4sosXZsdy-s&t=57s'>Bootstrap 5 Crash Course</a>"
                 },
-                ResourcesConclusion = $"Notice that there’s a lot of talk about Razor Pages, MVVM, MVC. Those topics can be confusing. Give these texts a good read and reach out on our <a target='_blank' href='{DiscordLink}'>Discord community</a> if it doesn’t make sense. Also notice there's a <b>bootstrap tutorial</b>. MVC by default ships with this UI framework. You might want to learn the basics to make the tweaks to the UI required. And remember, AI and Google are your best friends! 😁",
+                ResourcesConclusion = $"Notice that there’s a lot of talk about Razor Pages, MVVM, MVC. Those topics can be confusing. Give these texts a good read and reach out on our <a target='_blank' href='{links.Discord}'>Discord community</a> if it doesn’t make sense. Also notice there's a <b>bootstrap tutorial</b>. MVC by default ships with this UI framework. You might want to learn the basics to make the tweaks to the UI required. And remember, AI and Google are your best friends! 😁",
                 Tips = new List<string>
                 {
                     "In the Microsoft Docs MVC Tutorial, the first three chapters contain a simple controller with a view, for basic understanding of .NET MVC. Don't skip that part. But the actual Movie App code starts on Part 4. Remember to get rid of any unused code in the end!",
