@@ -23,7 +23,6 @@ public interface IUserService
     Task<Result> SaveProfile(ApplicationUser user);
     Task<Result> ResetAccount(ApplicationUser user);
     Task<Result> DeleteAccount(ApplicationUser user);
-    Task<ApplicationUser?> GetUserByIdWithShowcaseItems(string? userid);
     Task<List<ApplicationUser>> GetRecentlyJoinedUsers(int count);
     Task<Result> AcknowledgeBeltNotification(string userId);
     Task<OnboardingStatusDto> GetOnboardingStatus(string userId);
@@ -223,7 +222,6 @@ public class UserService : IUserService
 
             await context.DailyStreaks.Where(ua => ua.AppUserId == user.Id).ExecuteDeleteAsync();
             await context.UserChallenges.Where(ua => ua.UserId == user.Id).ExecuteDeleteAsync();
-            await context.ShowcaseItems.Where(ua => ua.AppUserId == user.Id).ExecuteDeleteAsync();
             await context.UserReviews.Where(ua => ua.AppUserId == user.Id).ExecuteDeleteAsync();
             await context.UserActivity.Where(ua => ua.AppUserId == user.Id).ExecuteDeleteAsync();
             await context.Issues.Where(ua => ua.AppUserId == user.Id)
@@ -241,27 +239,6 @@ public class UserService : IUserService
         {
             _logger.LogError(ex, "Failed to ResetAccount {UserId}", user.Id);
             return Result.Failure(new Error("User.Unexpected", ex.Message));
-        }
-    }
-
-    public async Task<ApplicationUser?> GetUserByIdWithShowcaseItems(string? userId)
-    {
-        try
-        {
-            using (var context = _factory.CreateDbContext())
-            {
-                return await context.AspNetUsers
-                .AsNoTracking()
-                .Include(x => x.DashboardProjects)
-                .Include(x => x.ShowcaseItems)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(x => x.Id.Equals(userId));
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve GetUserByIdWithShowcaseItems {UserId}", userId);
-            return null;
         }
     }
 

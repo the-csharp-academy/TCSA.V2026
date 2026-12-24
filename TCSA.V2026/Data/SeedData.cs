@@ -757,7 +757,6 @@ public static class SeedData
         await context.SaveChangesAsync();
 
         var challengeId = await context.Challenges.OrderBy(c => c.Id).Select(c => c.Id).FirstAsync();
-        var ownProject = user.DashboardProjects.First(dp => dp.IsCompleted);
         var ownPendingProject = user.DashboardProjects.First(dp => dp.IsPendingReview);
         var reviewedProject = await context.DashboardProjects
             .FirstAsync(dp => dp.AppUserId == reviewedUserId && dp.IsPendingReview);
@@ -773,13 +772,6 @@ public static class SeedData
             ChallengeId = challengeId,
             UserId = user.Id,
             CompletedAt = new DateTime(2025, 1, 5, 0, 0, 0, DateTimeKind.Utc),
-        });
-        await context.ShowcaseItems.AddAsync(new ShowcaseItem
-        {
-            AppUserId = user.Id,
-            DashboardProjectId = ownProject.Id,
-            VideoUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-            GithubUrl = "https://github.com/TheCSharpAcademy/CodeReviews.Console.Calculator/pull/2",
         });
         // One review done by the user and one done on the user's project
         await context.UserReviews.AddRangeAsync(
@@ -837,20 +829,10 @@ public static class SeedData
             CompletedAt = new DateTime(2025, 1, 5, 0, 0, 0, DateTimeKind.Utc),
         });
 
-        var showcasedProject = await context.DashboardProjects
-            .FirstAsync(dp => dp.AppUserId == userId && dp.ProjectId == 5);
-
         var reviewedProject = await context.DashboardProjects
             .FirstAsync(dp => dp.AppUserId == reviewedUserId && dp.IsPendingReview);
 
         await context.UserChallenges.AddRangeAsync(userChallenges);
-        await context.ShowcaseItems.AddAsync(new ShowcaseItem
-        {
-            AppUserId = userId,
-            DashboardProjectId = showcasedProject.Id,
-            VideoUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-            GithubUrl = "https://github.com/TheCSharpAcademy/CodeReviews.Console.Calculator/pull/1",
-        });
         await context.UserReviews.AddAsync(new UserReview
         {
             AppUserId = userId,

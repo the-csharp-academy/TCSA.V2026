@@ -25,11 +25,6 @@ export class OnboardingTour {
 
         const steps = [
             {
-                id: 'nav-gallery',
-                title: 'Gallery',
-                text: 'Showcase your completed projects to the public and browse what other students have built.'
-            },
-            {
                 id: 'nav-community-feed',
                 title: 'Community Feed',
                 text: 'See the latest achievements and project completions from students across the platform.'

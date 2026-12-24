@@ -24,7 +24,6 @@ public class CachingUserService : IUserService
     public Task<Result> SaveProfile(ApplicationUser user) => _userService.SaveProfile(user);
     public Task<Result> ResetAccount(ApplicationUser user) => _userService.ResetAccount(user);
     public Task<Result> DeleteAccount(ApplicationUser user) => _userService.DeleteAccount(user);
-    public Task<ApplicationUser?> GetUserByIdWithShowcaseItems(string? userid) => _userService.GetUserByIdWithShowcaseItems(userid);
     public Task<List<ApplicationUser>> GetRecentlyJoinedUsers(int count) => _userService.GetRecentlyJoinedUsers(count);
     public Task<Result> AcknowledgeBeltNotification(string userId) => _userService.AcknowledgeBeltNotification(userId);
     public Task<OnboardingStatusDto> GetOnboardingStatus(string userId) => _userService.GetOnboardingStatus(userId);
