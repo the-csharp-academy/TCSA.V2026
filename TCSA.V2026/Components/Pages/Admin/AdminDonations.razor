@@ -1,0 +1,105 @@
+@page "/admin/donations"
+@using Microsoft.AspNetCore.Authorization
+@using TCSA.V2026.Services
+@attribute [Authorize(Roles = "Admin")]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject AdminDonationService Service
+@inject ILogger<AdminDonations> Logger
+
+<PageTitle>Donations and subscriptions</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+    <AdminToolBar Count="@Report?.Contributions.Count" />
+
+    <MudPaper Class="pa-6 mt-3" Elevation="4">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+            <MudText Typo="Typo.h4">Donations and subscriptions</MudText>
+            <MudSpacer />
+            <MudButton StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="@Loading">Refresh</MudButton>
+        </MudStack>
+        <MudText Color="Color.Secondary">Buy Us a Coffee · All dates in UTC</MudText>
+    </MudPaper>
+
+    @if (Loading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mt-4" />
+    }
+    else if (Report is null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-4">Could not load donations. Try refreshing.</MudAlert>
+    }
+    else
+    {
+        <MudPaper Class="pa-4 mt-4" Elevation="3">
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="5">
+                <MudText Typo="Typo.h6" Color="Color.Success">@Report.TotalUsd.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US")) USD received</MudText>
+                <MudText Typo="Typo.h6">@Report.PaidCount paid contributions</MudText>
+                @if (Report.Subscriptions is { } subscriptions)
+                {
+                    <MudText Typo="Typo.h6" Color="Color.Primary">@subscriptions.Count(s => s.Status == "active") active subscriptions</MudText>
+                }
+            </MudStack>
+
+            @if (Report.Subscriptions is null)
+            {
+                <MudAlert Severity="Severity.Warning">Stripe subscriptions are unavailable. Some payment types may be unknown.</MudAlert>
+            }
+
+            <MudTabs Class="mt-3">
+                <MudTabPanel Text="Contributions">
+                    <MudDataGrid T="ContributionRow" Items="Report.Contributions" Dense Hover Striped Filterable>
+                        <Columns>
+                            <PropertyColumn Property="x => x.Date" Title="Paid or created" Format="dd MMM yyyy, HH:mm" />
+                            <PropertyColumn Property="x => x.User" />
+                            <PropertyColumn Property="x => x.Type" />
+                            <PropertyColumn Property="x => x.Amount" Format="N2" />
+                            <PropertyColumn Property="x => x.Currency" />
+                            <PropertyColumn Property="x => x.Status" />
+                        </Columns>
+                        <PagerContent><MudDataGridPager T="ContributionRow" /></PagerContent>
+                        <NoRecordsContent>No matching contributions.</NoRecordsContent>
+                    </MudDataGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="Subscriptions" Disabled="@(Report.Subscriptions is null)">
+                    <MudDataGrid T="CoffeeSubscription" Items="Report.Subscriptions" Dense Hover Striped Filterable>
+                        <Columns>
+                            <PropertyColumn Property="x => x.Started" Format="dd MMM yyyy" />
+                            <PropertyColumn Property="x => x.User" />
+                            <PropertyColumn Property="x => x.Status" />
+                            <PropertyColumn Property="x => x.CancelAt" Title="Scheduled cancellation" Format="dd MMM yyyy" />
+                            <PropertyColumn Property="x => x.StripeId" Title="Stripe subscription" />
+                        </Columns>
+                        <PagerContent><MudDataGridPager T="CoffeeSubscription" /></PagerContent>
+                        <NoRecordsContent>No matching subscriptions.</NoRecordsContent>
+                    </MudDataGrid>
+                </MudTabPanel>
+            </MudTabs>
+        </MudPaper>
+    }
+</MudContainer>
+
+@code {
+    private DonationReport? Report;
+    private bool Loading;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        Loading = true;
+
+        try
+        {
+            Report = await Service.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not load donation report");
+            Report = null;
+        }
+        finally
+        {
+            Loading = false;
+        }
+    }
+}
