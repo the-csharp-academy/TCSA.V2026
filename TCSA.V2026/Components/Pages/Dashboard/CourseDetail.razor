@@ -87,32 +87,35 @@
                     </MudList>
                     </MudPaper>
 
-                    <aside class="course-ad-rail" aria-label="Advertisement">
-                        <div class="course-sidebar-ad">
-                            <AdSenseAd Slot="1533509954" />
-                        </div>
-                        <div class="course-sidebar-ad">
-                            <AdSenseAd Slot="1788109407" />
-                        </div>
-                        @if (ShowThirdAd)
-                        {
-                            <div class="course-sidebar-ad course-sidebar-ad-third">
-                                <AdSenseAd Slot="3309220423" />
+                    @if (!HideAds)
+                    {
+                        <aside class="course-ad-rail" aria-label="Advertisement">
+                            <div class="course-sidebar-ad">
+                                <AdSenseAd Slot="1533509954" />
                             </div>
-                        }
-                        @if (ShowFourthAd)
-                        {
-                            <div class="course-sidebar-ad course-sidebar-ad-fourth">
-                                <AdSenseAd Slot="8230942835" />
+                            <div class="course-sidebar-ad">
+                                <AdSenseAd Slot="1788109407" />
                             </div>
-                        }
-                        @if (ShowFifthAd)
-                        {
-                            <div class="course-sidebar-ad course-sidebar-ad-fifth">
-                                <AdSenseAd Slot="4207937346" />
-                            </div>
-                        }
-                    </aside>
+                            @if (ShowThirdAd)
+                            {
+                                <div class="course-sidebar-ad course-sidebar-ad-third">
+                                    <AdSenseAd Slot="3309220423" />
+                                </div>
+                            }
+                            @if (ShowFourthAd)
+                            {
+                                <div class="course-sidebar-ad course-sidebar-ad-fourth">
+                                    <AdSenseAd Slot="8230942835" />
+                                </div>
+                            }
+                            @if (ShowFifthAd)
+                            {
+                                <div class="course-sidebar-ad course-sidebar-ad-fifth">
+                                    <AdSenseAd Slot="4207937346" />
+                                </div>
+                            }
+                        </aside>
+                    }
                 </div>
             </MudItem>
 
@@ -777,6 +780,8 @@
 </style>
 
     @code {
+    [CascadingParameter(Name = "HideAds")] private bool HideAds { get; set; }
+
     [Inject] NavigationManager NavigationManager { get; set; }
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
     [Inject] private IProjectService ProjectService { get; set; }

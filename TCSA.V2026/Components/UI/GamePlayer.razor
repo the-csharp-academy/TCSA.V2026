@@ -22,11 +22,14 @@
     }
 
     <div class="game-play-layout">
-        <aside class="game-ad-rail" aria-label="Advertisement">
-            <div class="game-sidebar-ad">
-                <AdSenseAd Slot="1458388952" @key="Game.Slug" />
-            </div>
-        </aside>
+        @if (!HideAds)
+        {
+            <aside class="game-ad-rail" aria-label="Advertisement">
+                <div class="game-sidebar-ad">
+                    <AdSenseAd Slot="1458388952" @key="Game.Slug" />
+                </div>
+            </aside>
+        }
         <div class="game-play-content">
     <MudPaper Class="pa-2" Outlined="true">
         <MudText Typo="Typo.body2" Class="mb-2">
@@ -77,6 +80,11 @@
         align-items: start;
     }
 
+    .game-play-layout:not(:has(.game-ad-rail)) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "game";
+    }
+
     .game-ad-rail {
         grid-area: ad;
         min-width: 0;
@@ -112,6 +120,8 @@
 </style>
 
 @code {
+    [CascadingParameter(Name = "HideAds")] private bool HideAds { get; set; }
+
     [Parameter, EditorRequired]
     public Game Game { get; set; } = default!;
 
