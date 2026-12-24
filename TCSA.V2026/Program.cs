@@ -104,6 +104,7 @@ builder.Services.AddScoped<IFeedService, FeedService>();
 builder.Services.AddScoped<IAccountabilityBuddyService, AccountabilityBuddyService>();
 builder.Services.AddScoped<IDonateService, DonateService>();
 builder.Services.AddScoped<AdminDonationService>();
+builder.Services.AddScoped<CoffeeSubscriberService>();
 builder.Services.AddSingleton<ISearchService>(_ =>
     new SearchService([.. ArticleHelper.GetArticles(), .. ProjectHelper.GetProjects(), .. CourseHelper.GetCourses().SelectMany(c => c.Articles)]));
 builder.Services.AddHttpClient();

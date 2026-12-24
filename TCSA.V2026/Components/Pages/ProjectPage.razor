@@ -43,7 +43,7 @@
         }
 
         <MudGrid Class="mt-4">
-            <MudItem xs="12" md="9">
+            <MudItem xs="12" md="@(HideAds ? 12 : 9)">
                 <MudPaper Class="d-flex flex-column mud-width-full section-panel section-panel-soft project-content">
                     @if (Project.Introduction != null)
                     {
@@ -331,28 +331,31 @@
                 <ArticleComments ArticleId="@ProjectId" IsLoggedIn="@IsLoggedIn" AppUserId="@UserId" />
             </MudItem>
 
-            <MudItem xs="12" md="3">
-                <aside class="project-ad-rail" aria-label="Advertisement">
-                    <div class="project-sidebar-ad">
-                        <AdSenseAd Slot="5997983008" />
-                    </div>
-                    <div class="project-sidebar-ad">
-                        <AdSenseAd Slot="5606980623" />
-                    </div>
-                    @if (ShowThirdAd)
-                    {
-                        <div class="project-sidebar-ad project-sidebar-ad-third">
-                            <AdSenseAd Slot="9300602069" />
+            @if (!HideAds)
+            {
+                <MudItem xs="12" md="3">
+                    <aside class="project-ad-rail" aria-label="Advertisement">
+                        <div class="project-sidebar-ad">
+                            <AdSenseAd Slot="5997983008" />
                         </div>
-                    }
-                    @if (ShowFourthAd)
-                    {
-                        <div class="project-sidebar-ad project-sidebar-ad-fourth">
-                            <AdSenseAd Slot="7604377012" />
+                        <div class="project-sidebar-ad">
+                            <AdSenseAd Slot="5606980623" />
                         </div>
-                    }
-                </aside>
-            </MudItem>
+                        @if (ShowThirdAd)
+                        {
+                            <div class="project-sidebar-ad project-sidebar-ad-third">
+                                <AdSenseAd Slot="9300602069" />
+                            </div>
+                        }
+                        @if (ShowFourthAd)
+                        {
+                            <div class="project-sidebar-ad project-sidebar-ad-fourth">
+                                <AdSenseAd Slot="7604377012" />
+                            </div>
+                        }
+                    </aside>
+                </MudItem>
+            }
         </MudGrid>
 
     }
@@ -360,6 +363,8 @@
 </div>
 
     @code {
+    [CascadingParameter(Name = "HideAds")] private bool HideAds { get; set; }
+
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
     [Inject] private IProjectService ProjectService { get; set; }
     [Inject] private IAccountabilityBuddyService AccountabilityBuddyService { get; set; }

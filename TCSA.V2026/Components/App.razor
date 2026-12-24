@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 @using TCSA.V2026.Data.Curriculum
 @using TCSA.V2026.Data.Models
+@using System.Security.Claims
+@inject TCSA.V2026.Services.CoffeeSubscriberService Subscribers
 
 <html lang="en">
 
@@ -23,7 +25,7 @@
     <meta name="twitter:image" content="@MetaImageUrl" />
 
     <!-- Google AdSense Verification -->
-    @if (!IsAuthPage)
+    @if (!IsAuthPage && !HideAds)
     {
         <meta name="google-adsense-account" content="ca-pub-4831088216810061">
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4831088216810061"
@@ -72,7 +74,7 @@
 </head>
 
 <body>
-    <Routes @rendermode="RenderModeForPage" />
+    <Routes @rendermode="RenderModeForPage" HideAds="@HideAds" />
     <script src="_framework/blazor.web.js"></script>
     <script src=@Assets["_content/MudBlazor/MudBlazor.min.js"]></script>
     <script src=@Assets["_content/Extensions.MudBlazor.StaticInput/NavigationObserver.js"]></script>
@@ -96,7 +98,9 @@
             const cookies = document.cookie.split(';');
             for (let cookie of cookies) {
                 const [key, value] = cookie.trim().split('=');
-                if (key === name) return value;
+                if (key === name) {
+                    return value;
+                }
             }
             return null;
         }
@@ -109,6 +113,7 @@
     private HttpContext HttpContext { get; set; } = default!;
 
     private bool IsAuthPage;
+    private bool HideAds;
     private const string SiteUrl = "https://thecsharpacademy.com";
     private string MetaTitle = "The C# Academy";
     private string MetaDescription = "Learn .NET/C# With Real Projects";
@@ -116,7 +121,7 @@
     private string CanonicalUrl = $"{SiteUrl}/";
     private string OpenGraphType = "website";
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         // Safe to read HttpContext here during the initial HTTP request
         if (HttpContext is not null)
@@ -132,6 +137,13 @@
                           path.StartsWithSegments("/Account/SignOut", StringComparison.InvariantCultureIgnoreCase);
 
             SetPageMetadata(path.Value ?? "/");
+
+            if (!IsAuthPage && HttpContext.User.Identity?.IsAuthenticated == true &&
+                HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId)
+            {
+                HideAds = true;
+                HideAds = await Subscribers.ShouldHideAdsAsync(userId, path.StartsWithSegments("/contribute/success"));
+            }
         }
     }
 

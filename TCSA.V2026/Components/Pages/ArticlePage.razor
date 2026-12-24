@@ -39,7 +39,7 @@
     }
 
     <MudGrid Class="mt-4">
-            <MudItem xs="12" md="9">
+            <MudItem xs="12" md="@(HideAds ? 12 : 9)">
             <MudPaper Class="d-flex flex-column mud-width-full section-panel section-panel-soft article-content">
                 @for (var blockIndex = 0; blockIndex < Article.Blocks.Count; blockIndex++)
                 {
@@ -117,34 +117,37 @@
             <ArticleComments ArticleId="@ArticleId" IsLoggedIn="@IsLoggedIn" AppUserId="@UserId" />
         </MudItem>
 
-        <MudItem xs="12" md="3">
-            <aside class="article-ad-rail" aria-label="Advertisement">
-                <div class="article-sidebar-ad">
-                    <AdSenseAd Slot="1156719860" />
-                </div>
-                <div class="article-sidebar-ad">
-                    <AdSenseAd Slot="5655082087" />
-                </div>
-                @if (ShowThirdAd)
-                {
-                    <div class="article-sidebar-ad article-sidebar-ad-third">
-                        <AdSenseAd Slot="4211806779" />
+        @if (!HideAds)
+        {
+            <MudItem xs="12" md="3">
+                <aside class="article-ad-rail" aria-label="Advertisement">
+                    <div class="article-sidebar-ad">
+                        <AdSenseAd Slot="1156719860" />
                     </div>
-                }
-                @if (ShowFourthAd)
-                {
-                    <div class="article-sidebar-ad article-sidebar-ad-fourth">
-                        <AdSenseAd Slot="8638136949" />
+                    <div class="article-sidebar-ad">
+                        <AdSenseAd Slot="5655082087" />
                     </div>
-                }
-                @if (ShowFifthAd)
-                {
-                    <div class="article-sidebar-ad article-sidebar-ad-fifth">
-                        <AdSenseAd Slot="1394191889" />
-                    </div>
-                }
-            </aside>
-        </MudItem>
+                    @if (ShowThirdAd)
+                    {
+                        <div class="article-sidebar-ad article-sidebar-ad-third">
+                            <AdSenseAd Slot="4211806779" />
+                        </div>
+                    }
+                    @if (ShowFourthAd)
+                    {
+                        <div class="article-sidebar-ad article-sidebar-ad-fourth">
+                            <AdSenseAd Slot="8638136949" />
+                        </div>
+                    }
+                    @if (ShowFifthAd)
+                    {
+                        <div class="article-sidebar-ad article-sidebar-ad-fifth">
+                            <AdSenseAd Slot="1394191889" />
+                        </div>
+                    }
+                </aside>
+            </MudItem>
+        }
     </MudGrid>
     }
 
@@ -152,6 +155,8 @@
 </div>
 
 @code {
+    [CascadingParameter(Name = "HideAds")] private bool HideAds { get; set; }
+
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
     [Inject] private IProjectService ProjectService { get; set; }
     [Inject] private IJSRuntime JS { get; set; }

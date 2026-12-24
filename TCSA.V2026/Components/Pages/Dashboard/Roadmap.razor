@@ -19,7 +19,7 @@
     }
 
     <MudGrid Spacing="4" Class="roadmap-layout">
-        <MudItem xs="12" md="9">
+        <MudItem xs="12" md="@(HideAds ? 12 : 9)">
             @if (IsLoading)
             {
                 <div class="roadmap-loading">
@@ -76,17 +76,22 @@
             }
         </MudItem>
 
-        <MudItem xs="12" md="3" Class="roadmap-ad-column">
-            <aside class="roadmap-ad-rail" aria-label="Advertisement">
-                <div class="roadmap-sidebar-ad">
-                    <AdSenseAd Slot="3513304362" />
-                </div>
-            </aside>
-        </MudItem>
+        @if (!HideAds)
+        {
+            <MudItem xs="12" md="3" Class="roadmap-ad-column">
+                <aside class="roadmap-ad-rail" aria-label="Advertisement">
+                    <div class="roadmap-sidebar-ad">
+                        <AdSenseAd Slot="3513304362" />
+                    </div>
+                </aside>
+            </MudItem>
+        }
     </MudGrid>
 </MudContainer>
 
 @code {
+    [CascadingParameter(Name = "HideAds")] private bool HideAds { get; set; }
+
     [Inject] private AuthenticationStateProvider AuthenticationState { get; set; }
     [Inject] private NavigationManager NavigationManager { get; set; }
     [Inject] private IUserService UserService { get; set; }
