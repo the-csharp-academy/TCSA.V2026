@@ -30,7 +30,7 @@ The C# Academy website is more than just a learning platform - it's a living pro
 ### Installation Prerequisites
 
 - An IDE (code editor) like **Visual Studio** or **Visual Studio Code**.
-- The **.NET 10** SDK.
+- The **.NET 11** SDK.
 - An **SQL Server** installation (Developer, Express, Docker Container. See note below if you don't have SQL Server installed).
 - A database management tool like **SQL Server Management Studio** or **DBeaver** (optional, only required if you need to run the `GetRanking` stored procedure).
 
@@ -178,7 +178,7 @@ This project uses Playwright for end-to-end testing. Before running the tests, y
 
 ```
 cd TCSA.V2026.EndToEndTests
-pwsh bin/Debug/net10.0/playwright.ps1 install
+pwsh bin/Debug/net11.0/playwright.ps1 install
 ```
 
 > [!NOTE]
