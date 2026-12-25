@@ -267,6 +267,10 @@ public class ConsoleProjectsHelper
                 },
                 RequirementsConclusion = "<a target='_blank' href='https://github.com/thags/ConsoleTimeLogger'>Github project with an example of a tidy Read Me file.</a>",
 
+                Resources = new List<string>
+                {
+                    "New to SQL? Our <a href='/course/4/article/1/500070/false' target='_blank'>Introduction to SQL</a> course covers how to create tables and insert, read, update and delete records."
+                },
                 Tips = new List<string>
                 {
                     "Read <a target='_blank' href='https://www.bytehide.com/blog/kiss-principle-csharp' target='_blank'>this article about the KISS principle</a> and try to apply it to this project.",
