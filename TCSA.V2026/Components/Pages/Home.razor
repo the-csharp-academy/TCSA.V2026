@@ -104,6 +104,8 @@ else
         </div>
     </MudContainer>
 
+    <HomeLearningOverview Articles="Articles" Projects="Projects" Areas="Areas" />
+
     @if (Updates.Any())
     {
         <MudContainer MaxWidth="MaxWidth.Large" Class="mt-10 section-panel section-panel-soft">
@@ -132,8 +134,6 @@ else
             </MudTimeline>
         </MudContainer>
     }
-
-    <HomeLearningOverview Articles="Articles" Projects="Projects" Areas="Areas" />
     </div>
 
 }

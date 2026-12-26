@@ -43,10 +43,10 @@ public class ConsoleProjectsHelper
                 Requirements = new List<string>
                 {
                     @"You need to create a game that consists of asking the player what's the result of a math question (i.e. 9 x 9 = ?), collecting the input and adding a point in case of a correct answer.",
-                    @"A game needs to have at least 5 questions.",
-                    @"The divisions should result on INTEGERS ONLY and dividends should go from 0 to 100. Example: Your app shouldn't present the division 7/2 to the user, since it doesn't result in an integer.",
-                    @"Users should be presented with a menu to choose an operation",
-                    @"You should record previous games in a List and there should be an option in the menu for the user to visualize a history of previous games.",
+                    @"Users will choose an operation and be presented with least 5 questions for that operation, <strong>randomly generated</strong>.",
+                    @"The divisions should result on <strong>integers only</strong> and dividends should go from 0 to 100. Example: Your app shouldn't present the division 7/2 to the user, since it doesn't result in an integer.",
+                    @"Users should be presented with a menu to choose an operation. Upon finishing a game, the user should be redirected to the main menu.",
+                    @"You should record previous games in a List and there should be an option in the menu for the user to visualize a history of previous games. Each item in the history list needs to have date, game type and score.",
                     @"You don't need to record results on a database. Once the program is closed the results will be deleted."
                 },
                 Resources = new List<string>
@@ -58,7 +58,7 @@ public class ConsoleProjectsHelper
                 ResourcesConclusion = "You don't need to watch the second part of this tutorial (Building a .NET Maui app), to complete this project. Only the Console App is required",
                 Tips = new List<string>
                 {
-                    "Don't forget to ALWAYS, I mean ALWAYS have your code saved on Github (or whatever source control you use). This way you won't lose your work, and you can always refer back to it in the future. You're building a library of your own!",
+                    "Don't forget to <strong>always, I mean always</strong> have your code saved on Github (or whatever source control you use). This way you won't lose your work, and you can always refer back to it in the future. You're building a library of your own!",
                     "Don't rush through the steps, even if this tutorial is easy for you. Make sure you understand EACH WORD of the code. Leave no stone unturned.",
                     "If there's anything you don't understand, hover over the code, and you'll get an explanation of what the term means. If you still can't understand it, google is your best friend. You'll find explanations about pretty much everything in forums like stackoverflow.com.",
                     "If this is your first project, I recommend doing it twice. You'll be surprised at how much your retention increases, and how many gaps were left in the first time.",
