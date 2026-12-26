@@ -7,6 +7,13 @@
 <div style="display: flex; flex-direction: column; height: 100%;">
 <MudNavMenu Dense="true">
         <MudNavLink Href="" IconColor="Color.Primary" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
+        <MudNavLink Href="Roadmap"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Map"
+                    UserAttributes="@(new() { ["id"] = "nav-public-roadmap" })"
+                    IconColor="Color.Primary">
+            Roadmap
+        </MudNavLink>
         <MudNavLink Href="games" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.SportsEsports" IconColor="Color.Primary" UserAttributes="@(new() { ["id"] = "nav-games" })">Games</MudNavLink>
         <MudNavLink Href="Feed"
                     Match="NavLinkMatch.Prefix"
@@ -124,13 +131,6 @@
             </MudNavLink>
         </Authorized>
             <NotAuthorized>
-                <MudNavLink Href="Roadmap"
-                            Match="NavLinkMatch.Prefix"
-                            Icon="@Icons.Material.Filled.Map"
-                            UserAttributes="@(new() { ["id"] = "nav-public-roadmap" })"
-                            IconColor="Color.Primary">
-                    Roadmap
-                </MudNavLink>
                 <MudNavLink Href="Account/Register"
                             IconColor="Color.Primary"
                             Match="NavLinkMatch.Prefix"

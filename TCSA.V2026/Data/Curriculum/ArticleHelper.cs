@@ -128,7 +128,7 @@ public static class ArticleHelper
                             },
                             new Paragraph
                             {
-                                Body = "At the C# Academy you can find a roadmap with all the steps necessary to become a full stack web developer. Your progress won't be linear. There will be ups and downs and ultimately you'll learn from many sources. You’ll be constantly revisiting the previous items on the program, and closing knowledge gaps. <a href='dashboard/roadmap' target='blank'>Here's the roadmap</a>. You have to be logged in (yes, for free), to see it. We recommend you register via your Github account. You can create one in minutes if you don't have one."
+                                Body = "At the C# Academy you can find a roadmap with all the steps necessary to become a full stack web developer. Your progress won't be linear. There will be ups and downs and ultimately you'll learn from many sources. You’ll be constantly revisiting the previous items on the program, and closing knowledge gaps. <a href='roadmap' target='blank'>Here's the roadmap</a>. You have to be logged in (yes, for free), to see it. We recommend you register via your Github account. You can create one in minutes if you don't have one."
                             },
                             new Paragraph
                             {
@@ -1759,7 +1759,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>Roadmap</h3><p><p> We offer a series of projects designed to guide you from writing your first line of code to developing professional applications. Each project builds on the last, introducing new concepts and technologies. Once you register and log in, <a href='/dashboard/roadmap' target = '_blank'>you can view the roadmap here</a>. "
+                                Body = "<h3>Roadmap</h3><p><p> We offer a series of projects designed to guide you from writing your first line of code to developing professional applications. Each project builds on the last, introducing new concepts and technologies. Once you register and log in, <a href='roadmap' target = '_blank'>you can view the roadmap here</a>. "
                             }
                         }
                     },
@@ -1803,7 +1803,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>First Steps</h3><p><p>You'll start by reading 6 short articles: Start Here, Getting Help, Setting Up, C# Foundations, The Importance of Console Applications and this guide. <b>We don't want to bore you with a lot of reading</b>, so the whole thing will take you less than an hour. But this preparation time will increase if you need to install .NET from scratch."
+                                Body = "<h3>First Steps</h3><p><p>You'll start by reading 6 short articles: <a href='/article/5/start-here'>Start Here</a>, <a href='/article/6/getting-help'>Getting Help</a>, <a href='/article/7/setting-up'>Setting Up</a>, <a href='/article/8/foundations'>C# Foundations</a>, <a href='/article/9/the-importance-of-console-applications'>The Importance of Console Applications</a> and <a href='/article/20000/user-guide'>this guide</a>. <b>We don't want to bore you with a lot of reading</b>, so the whole thing will take you less than an hour. But this preparation time will increase if you need to install .NET from scratch."
                             }
                         }
                     },
@@ -1847,7 +1847,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>More Than Projects</h3><p><p>More than projects, we also offer Code Challenges, Courses and Freestyle Projects. And as you go through the Roadmap, you'll notice that some levels have extra requirements, carefully designed to make you a well-rounded developer: Open Source Contributions, Code Reviews, Flagship Project. Let's see what these are about."
+                                Body = "<h3>More Than Projects</h3><p><p>More than projects, we also offer <a href='/dashboard/challenges'>Code Challenges</a>, <a href='/dashboard/Courses'>Courses</a> and <a href='/project/100001/free-style'>Freestyle Projects</a>. And as you go through the <a href='/dashboard/roadmap'>Roadmap</a>, you'll notice that some levels have extra requirements, carefully designed to make you a well-rounded developer: <a href='https://github.com/users/TheCSharpAcademy/projects/23' target='_blank'>Open Source Contributions</a>, <a href='/dashboard/reviews'>Code Reviews</a>, <a href='/project/139/flagship-project'>Flagship Project</a>. Let's see what these are about."
                             }
                         }
                     },
@@ -1859,10 +1859,6 @@ git push</code>"
                             new Paragraph
                             {
                                 Body = "<h3>Courses</h3><p><p>Learning on your own is great but sometimes we need a more structured approach to learn a single topic. For this we created the <a href='https://thecsharpacademy.com/project/100001/free-style' target='_blank'>Courses Area</a>. Due to popular demand we started our course library with a single course on <a>Object Oriented programming</a>. Right now we have a total of five courses available with one more on React being prepared right now. Courses are not required to progress through our belt system, so you can choose to do only the ones you think are necessary and whenever want."
-                            },
-                            new Paragraph
-                            {
-                                Body = "Tasks are available for all skill levels, from fixing typos to creating entire features, so we encourage you to try these sooner rather than later. Contributing to large projects will leave you with a sense of accomplishment! Plus contributing to our open source projects is a requirement to achieve belts higher than Orange."
                             }
                         }
                     },
@@ -1899,7 +1895,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>Code Challenges</h3><p><p>With the integration of <a href='https://www.codewars.com/' target='_blank'>Codewars</a>, we offer a series of code challenges to test your knowledge in a fun way. You'll also be able to record daily streaks to help you create the habit of coding a little bit every day. This feature has just been launched, and more challenges are being prepared and will be integrated into the curriculum, including <a href='https://leetcode.com/' target='_blank'>Leetcode</a>. <a href='/dashboard/challenges' target='_blank'>Click here to see the challenges</a>. You can only see the ones that are visible to your belt."
+                                Body = "<h3>Code Challenges</h3><p>Test your skills with challenges from <a href='https://www.codewars.com/' target='_blank'>Codewars</a> and <a href='https://leetcode.com/' target='_blank'>LeetCode</a>. Track your streak to build a daily coding habit. <a href='/dashboard/challenges' target='_blank'>See the challenges available for your belt</a>.</p>"
                             }
                         }
                     },
@@ -1910,7 +1906,7 @@ git push</code>"
                         {
                             new Paragraph
                             {
-                                Body = "<h3>Cloud Development</h3><p><p>To attain a Black Belt, you'll also need to grasp the basics of <b>Azure Cloud Services</b>. This section will instruct you on deploying apps and databases to the cloud and constructing serverless systems. While this section might have been optional a few years ago, the current job market demands proficiency in cloud development. It's featured in most job postings and empowers you to built better and more engaging systems."
+                                Body = "<h3>Cloud Development</h3><p><p>To attain a Black Belt, you'll also need to grasp the basics of <b><a href='/project/47/deploying-simple-app' target='_blank'>Azure Cloud Services</a></b>. This section will instruct you on deploying apps and databases to the cloud and constructing serverless systems. While this section might have been optional a few years ago, the current job market demands proficiency in cloud development. It's featured in most job postings and empowers you to build better and more engaging systems."
                             }
                         }
                     },
