@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Hangfire;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -8,6 +9,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using NetCord.Gateway;
 using NetCord.Hosting.Gateway;
+using OpenTelemetry.Logs;
 using Stripe;
 using TCSA.V2026.Components;
 using TCSA.V2026.Components.Account;
@@ -22,6 +24,19 @@ using TCSA.V2026.Services.Belts;
 using TCSA.V2026.Services.Challenges;
 
 var builder = WebApplication.CreateBuilder(args);
+var insightsConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+
+if (!string.IsNullOrWhiteSpace(insightsConnectionString))
+{
+    builder.Logging.AddFilter<OpenTelemetryLoggerProvider>(null, LogLevel.Warning);
+
+    builder.Services.AddOpenTelemetry()
+        .UseAzureMonitor(options =>
+        {
+            options.ConnectionString = insightsConnectionString;
+            options.SamplingRatio = 0.1F;
+        });
+}
 
 builder.Services.Configure<LinksOptions>(builder.Configuration.GetSection("Links"));
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));

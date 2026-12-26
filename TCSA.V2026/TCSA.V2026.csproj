@@ -16,7 +16,7 @@
     <PackageReference Include="Hangfire.SqlServer" />
     <PackageReference Include="HtmlAgilityPack" />
     <PackageReference Include="Humanizer" />
-    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" />
+	<PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
