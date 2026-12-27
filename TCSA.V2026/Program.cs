@@ -1,5 +1,6 @@
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Hangfire;
+using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -170,7 +171,10 @@ builder.Services.AddHangfire(config => config
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
     .UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings()
-    .UseSqlServerStorage(connectionString)
+    .UseSqlServerStorage(connectionString, new SqlServerStorageOptions
+    {
+        QueuePollInterval = TimeSpan.FromSeconds(30)
+    })
 );
 builder.Services.AddHangfireServer();
 
