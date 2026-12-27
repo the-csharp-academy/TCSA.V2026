@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using TCSA.V2026.Data;
 using TCSA.V2026.Data.Curriculum;
 using TCSA.V2026.Data.DTOs;
@@ -16,17 +17,12 @@ public interface IFeedService
     Task<CursorPage<FeedDisplay>> GetFeedItemsByCursor(string? cursor);
 }
 
-public class FeedService : IFeedService
+public class FeedService(
+    IDbContextFactory<ApplicationDbContext> _factory,
+    IUserService _userService,
+    HybridCache _cache
+    ) : IFeedService
 {
-    private readonly IDbContextFactory<ApplicationDbContext> _factory;
-    private readonly IUserService _userService;
-
-    public FeedService(IDbContextFactory<ApplicationDbContext> factory, IUserService userService)
-    {
-        _factory = factory;
-        _userService = userService;
-    }
-
     public async Task<CursorPage<FeedDisplay>> GetFeedItemsByCursor(string? cursor)
     {
         using var context = _factory.CreateDbContext();
@@ -105,6 +101,19 @@ public class FeedService : IFeedService
     }
 
     public async Task<List<FeedDisplay>> GetRecentFeedItems()
+    {
+        return await _cache.GetOrCreateAsync(
+            key: "community-feed",
+            factory: async _ => await LoadRecentFeedItems(),
+            options: new HybridCacheEntryOptions
+            {
+                Expiration = TimeSpan.FromMinutes(5),
+                LocalCacheExpiration = TimeSpan.FromMinutes(5)
+            }
+        );
+    }
+
+    public async Task<List<FeedDisplay>> LoadRecentFeedItems()
     {
         using var context = _factory.CreateDbContext();
         var recentActivitiesTask = context.UserActivity
