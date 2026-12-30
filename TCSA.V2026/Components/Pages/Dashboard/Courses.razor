@@ -50,93 +50,80 @@
             }
         </section>
 
-        @if (IsLoggedIn)
-        {
-            <div class="overall-progress">
-                <div>
-                    <MudText Typo="Typo.subtitle2">Overall progress</MudText>
-                    <MudText Typo="Typo.caption">@CompletedChapters of @TotalChapters chapters completed</MudText>
-                </div>
-                <MudProgressLinear Value="@OverallProgress" Color="Color.Primary" Rounded="true" Class="overall-progress-bar" />
-            </div>
-        }
-
-        <MudGrid Spacing="3" Class="courses-grid">
-            @foreach (var course in DashboardCourses)
+        <div class="course-world">
+            @if (IsLoggedIn)
             {
-                <MudItem xs="12" sm="6" lg="4">
-                    <article class="@GetCourseCardClass(course.Status, course.Theme)">
-                        <div class="course-card-header">
-                            <div class="course-icon-shell">
-                                <MudImage Width="38" Height="38" Src="@($"img/icons/{course.ImgUrl}")" Alt="@course.Title" />
-                            </div>
+                <div class="learning-progress">
+                    <span aria-hidden="true">🚩</span>
+                    <div>
+                        <strong>Your learning progress</strong>
+                        <div>@CompletedChapters of @TotalChapters chapters completed</div>
+                    </div>
+                    <progress max="100" value="@OverallProgress" aria-label="Overall progress"></progress>
+                    <strong>@OverallProgress%</strong>
+                </div>
+            }
+
+            <div class="course-catalog">
+                @foreach (var course in DashboardCourses)
+                {
+                    var completed = course.Status == DashBoardCourseStatus.Completed;
+
+                    <article @key="course.Id" class="course-card @course.Status">
+                        <div class="course-banner island-@course.Id">
                             @if (course.Theme == CourseTheme.Unity)
                             {
-                                <span class="unity-track-label">Game Dev</span>
+                                <span>Game Dev</span>
                             }
-                            <div class="course-card-chips">
-                                <MudChip T="string"
-                                         Size="Size.Small"
-                                         Variant="Variant.Filled"
-                                         Color="@GetLevelColor(course.Level)">
-                                    @GetLevelLabel(course.Level)
-                                </MudChip>
-                                @if (IsLoggedIn)
-                                {
-                                    <MudChip T="string"
-                                             Size="Size.Small"
-                                             Variant="Variant.Filled"
-                                             Color="@GetStatusColor(course.Status)">
-                                        @GetStatusLabel(course.Status)
-                                    </MudChip>
-                                }
-                            </div>
+                            <span class="@course.Level">@course.Level</span>
                         </div>
-
-                        <div class="course-card-body">
-                            <MudText Typo="Typo.h6" Class="course-card-title">@course.Title</MudText>
-                            <MudText Typo="Typo.body2" Class="course-card-description">@course.Description</MudText>
-                        </div>
+                        <h2>@course.Title</h2>
+                        <p>@course.Description</p>
 
                         @if (IsLoggedIn)
                         {
-                            <div class="course-progress-row">
-                                <MudText Typo="Typo.caption">@course.CompletedChapters / @course.TotalChapters @course.ChapterLabel</MudText>
-                                <MudText Typo="Typo.caption">@course.ProgressPercent%</MudText>
+                            <div class="chapter-progress">
+                                <div>
+                                    <div class="chapter-count">
+                                        <span>@course.CompletedChapters of @course.TotalChapters @course.ChapterLabel</span>
+                                        <span>@course.ProgressPercent%</span>
+                                    </div>
+                                    <div class="chapter-track" style="--chapters: @course.TotalChapters; --done: @course.CompletedChapters" aria-hidden="true"></div>
+                                </div>
+                                @if (completed)
+                                {
+                                    <span aria-label="Completed" role="img">🏆</span>
+                                }
                             </div>
-                            <MudProgressLinear Value="@course.ProgressPercent"
-                                               Color="@GetStatusColor(course.Status)"
-                                               Rounded="true"
-                                               Class="course-progress-bar" />
                         }
 
-                        <MudButton FullWidth="true"
-                                   Variant="Variant.Filled"
-                                   Color="Color.Primary"
-                                   StartIcon="@Icons.Material.Filled.PlayArrow"
-                                   OnClick="@(() => NavigateToCourse(course.Id))"
-                                   Class="course-action">
-                            @(IsLoggedIn ? GetActionLabel(course.Status) : "View Course")
-                        </MudButton>
-                        @if (IsLoggedIn && course.CompletedChapters > 0)
-                        {
-                            <MudButton FullWidth="true"
-                                       Variant="Variant.Text"
-                                       Color="Color.Error"
-                                       StartIcon="@Icons.Material.Filled.RestartAlt"
-                                       OnClick="@(() => ConfirmResetCourse(course.Id))"
-                                       Disabled="@IsResettingCourse"
-                                       Class="course-reset-action">
-                                Reset course
-                            </MudButton>
-                        }
+                        <div class="course-actions">
+                            <button type="button" class="course-action" @onclick="() => NavigateToCourse(course.Id)">
+                                @if (completed)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.Check" />
+                                }
+                                @(IsLoggedIn ? GetActionLabel(course.Status) : "View course")
+                                @if (!completed)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" />
+                                }
+                            </button>
+                            @if (IsLoggedIn && course.CompletedChapters > 0)
+                            {
+                                <MudMenu Icon="@Icons.Material.Filled.MoreHoriz" AriaLabel="@($"Options for {course.Title}")" Disabled="@IsResettingCourse">
+                                    <MudMenuItem Icon="@Icons.Material.Filled.RestartAlt" OnClick="@(() => ConfirmResetCourse(course.Id))">
+                                        Reset course
+                                    </MudMenuItem>
+                                </MudMenu>
+                            }
+                        </div>
                     </article>
-                </MudItem>
-            }
-        </MudGrid>
+                }
+            </div>
+        </div>
     }
 </MudContainer>
-
 <style>
     .courses-page {
         padding-top: 24px;
@@ -210,223 +197,186 @@
         font-size: 0.8125rem;
     }
 
-    .overall-progress {
+    .course-world {
+        margin: 24px -12px 0;
+        padding: clamp(12px, 2vw, 28px);
+        background: #dae3ff url('/img/course-islands/sky.jpg') center top / 100% auto no-repeat;
+        border-radius: 24px;
+        color: #101838;
+    }
+
+    .learning-progress, .course-world .course-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 5px 15px #1b307829;
+    }
+
+    .learning-progress {
         display: grid;
-        grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
-        gap: 18px;
+        grid-template-columns: auto auto 1fr auto;
         align-items: center;
-        margin: 24px 0 18px;
-        padding: 18px 20px;
-        border: 1px solid var(--mud-palette-lines-default);
-        border-radius: 8px;
-        background: var(--mud-palette-surface);
+        gap: 16px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        font-size: .9rem;
     }
 
-    .overall-progress-bar,
-    .course-progress-bar {
-        height: 8px;
+    .learning-progress strong {
+        font-size: 1.2rem;
     }
 
-    .courses-grid {
-        align-items: stretch;
-        margin-top: 20px;
+    .learning-progress > span, .chapter-progress > span {
+        font-size: 2rem;
     }
 
-    .course-card {
-        --course-accent: #64748b;
-        --course-border: rgba(100, 116, 139, 0.42);
-        --course-tint: rgba(100, 116, 139, 0.08);
-        --course-icon-bg: rgba(100, 116, 139, 0.12);
-        height: 100%;
+    .learning-progress progress {
+        accent-color: #192476;
+        width: 100%;
+        min-width: 0;
+        height: 22px;
+    }
+
+    .course-catalog {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .course-world .course-card {
         display: flex;
         flex-direction: column;
-        gap: 18px;
-        padding: 20px;
-        border: 1px solid var(--course-border);
-        border-left: 6px solid var(--course-accent);
-        border-radius: 8px;
-        background: linear-gradient(135deg, var(--course-tint) 0%, var(--mud-palette-surface) 44%, var(--mud-palette-surface) 100%);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-        transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+        padding: 10px 18px 18px;
     }
 
-    .course-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
-        border-color: var(--course-accent);
-    }
-
-    .course-card.not-started {
-        --course-accent: #64748b;
-        --course-border: rgba(100, 116, 139, 0.42);
-        --course-tint: rgba(100, 116, 139, 0.08);
-        --course-icon-bg: rgba(100, 116, 139, 0.12);
-    }
-
-    .course-card.in-progress {
-        --course-accent: #b7791f;
-        --course-border: rgba(183, 121, 31, 0.48);
-        --course-tint: rgba(183, 121, 31, 0.1);
-        --course-icon-bg: rgba(183, 121, 31, 0.14);
-    }
-
-    .course-card.completed {
-        --course-accent: #2f7d5a;
-        --course-border: rgba(47, 125, 90, 0.5);
-        --course-tint: rgba(47, 125, 90, 0.1);
-        --course-icon-bg: rgba(47, 125, 90, 0.14);
-    }
-
-    .course-card.unity-course {
-        --course-accent: #22d3ee;
-        --course-border: rgba(34, 211, 238, 0.52);
-        --course-tint: rgba(34, 211, 238, 0.12);
-        --course-icon-bg: rgba(34, 211, 238, 0.14);
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        color: #f1f5f9;
-        background-color: #0b1220;
-        background-image:
-            linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-            radial-gradient(circle at 88% 4%, rgba(59, 130, 246, 0.32), transparent 38%),
-            linear-gradient(145deg, #111c2e 0%, #0b1220 72%);
-        background-size: 24px 24px, 24px 24px, auto, auto;
-        box-shadow: 0 14px 34px rgba(4, 12, 25, 0.28);
-    }
-
-    .course-card.unity-course::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 auto;
-        height: 3px;
-        background: linear-gradient(90deg, #22d3ee, #3b82f6 64%, #a3e635);
-        z-index: 2;
-    }
-
-    .course-card.unity-course::after {
-        content: "";
-        position: absolute;
-        right: 12px;
-        bottom: 12px;
-        width: 18px;
-        height: 18px;
-        border-right: 2px solid rgba(163, 230, 53, 0.55);
-        border-bottom: 2px solid rgba(163, 230, 53, 0.55);
-        pointer-events: none;
-    }
-
-    .unity-track-label {
-        align-self: flex-start;
-        padding: 4px 8px;
-        border: 1px solid rgba(34, 211, 238, 0.42);
-        border-radius: 3px;
-        color: #67e8f9;
-        background: rgba(8, 145, 178, 0.12);
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-        font-size: 0.66rem;
-        font-weight: 800;
-        letter-spacing: 0.13em;
-        line-height: 1;
-        text-transform: uppercase;
-    }
-
-    .course-card.unity-course .course-card-title {
-        color: #f8fafc;
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-        letter-spacing: 0.015em;
-    }
-
-    .course-card.unity-course .course-card-description,
-    .course-card.unity-course .course-progress-row {
-        color: #a8b3c7;
-    }
-
-    .course-card.unity-course .course-icon-shell {
-        position: relative;
-        border: 1px solid rgba(34, 211, 238, 0.38);
-        border-radius: 6px;
-        box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.1);
-    }
-
-    .course-card.unity-course .course-icon-shell::after {
-        content: "";
-        position: absolute;
-        width: 6px;
-        height: 6px;
-        right: -3px;
-        top: -3px;
-        background: #a3e635;
-        box-shadow: 0 0 10px rgba(163, 230, 53, 0.75);
-    }
-
-    .course-card.unity-course .course-action {
-        background: linear-gradient(90deg, #0891b2, #2563eb) !important;
-        color: #fff !important;
-    }
-
-    .course-card.unity-course .course-action:hover {
-        box-shadow: 0 0 20px rgba(34, 211, 238, 0.28);
-    }
-
-    .course-card-header,
-    .course-progress-row {
+    .course-banner {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        align-items: flex-start;
+        margin: 0 -8px 12px;
+        aspect-ratio: 3;
+        padding: 8px;
+        border-radius: 12px;
+        background: url('/img/course-islands/courses.jpg') 0 0 / 200% 400%;
     }
 
-    .course-card-chips {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 8px;
+    /* Two columns of island artwork, keyed by curriculum course ID. */
+    .island-3 { background-position: 100% 0; }
+    .island-4 { background-position: 0 33.333%; }
+    .island-5 { background-position: 100% 33.333%; }
+    .island-6 { background-position: 0 66.667%; }
+    .island-8 { background-position: 100% 66.667%; }
+    .island-9 { background-position: 0 100%; }
+    .island-10 { background-position: 100% 100%; }
+    .island-12 { background: url('/img/course-islands/sky.jpg') center 46% / 145% auto; }
+
+    .course-banner span {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: .75rem;
+        font-weight: 700;
+        background: white;
+        box-shadow: 0 2px 6px #18255225;
     }
 
-    .course-icon-shell {
-        width: 54px;
-        height: 54px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        background: var(--course-icon-bg);
-    }
+    .course-banner span:last-child { margin-left: auto; }
+    .course-banner .Beginner { background: #ccffda; color: #09582b; }
+    .course-banner .Intermediate { background: #caedff; color: #073d86; }
+    .course-banner .Advanced { background: #ffebbc; color: #783c04; }
+    .course-banner .Expert { background: #ffdcdf; color: #822736; }
 
-    .course-card-body {
-        min-height: 96px;
-    }
-
-    .course-card-title {
+    .course-world h2 {
+        font-size: 1.25rem;
         font-weight: 800;
         line-height: 1.2;
+        letter-spacing: -.02em;
     }
 
-    .course-card-description {
-        margin-top: 8px;
-        color: var(--mud-palette-text-secondary);
+    .course-world p {
+        flex: 1;
+        margin: 6px 0 20px;
+        font-size: .95rem;
+        line-height: 1.45;
+        color: #394262;
     }
 
-    .course-action {
-        margin-top: auto;
+    .chapter-progress, .course-actions, .chapter-count, .course-action {
+        display: flex;
+        gap: 10px;
+        align-items: center;
     }
 
-    .course-reset-action {
-        margin-top: -8px;
+    .chapter-progress > div { flex: 1; }
+
+    .chapter-count {
+        justify-content: space-between;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+
+    .chapter-track {
+        height: 10px;
+        margin-top: 7px;
+        background: linear-gradient(to right, var(--fill, #192476) calc(100% * var(--done) / var(--chapters)), #dce1ef 0);
+        mask: linear-gradient(to right, black calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--chapters)) 100%;
+        border-radius: 3px;
+    }
+
+    .course-actions {
+        margin-top: 18px;
+        color: #192476;
+    }
+
+    .course-actions .mud-icon-button {
+        color: inherit;
+        background: #f4f6fc;
+        border: 1px solid #dde2f0;
+        border-radius: 10px;
+        padding: 9px;
+    }
+
+    .course-actions .course-action {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+        border-radius: 10px;
+        font: inherit;
+        font-weight: 700;
+        color: inherit;
+        background: white;
+        border: 2px solid currentColor;
+        cursor: pointer;
+    }
+
+    .course-world .InProgress .course-action {
+        background: #192476;
+        border-color: #192476;
+        color: white;
+    }
+
+    .course-world .Completed { --fill: #00ac56; }
+
+    .course-world .Completed .course-action {
+        background: #d0f9df;
+        border-color: #9ce8ba;
+        color: #075731;
+    }
+
+    .course-actions button:hover { filter: brightness(.93); }
+
+    @@media (max-width: 1050px) {
+        .course-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @@media (max-width: 900px) {
-        .courses-hero {
-            grid-template-columns: 1fr;
-        }
-
-        .overall-progress {
-            grid-template-columns: 1fr;
-        }
+        .courses-hero { grid-template-columns: 1fr; }
+        .learning-progress { grid-template-columns: auto 1fr auto; }
+        .learning-progress progress { grid-column: 1 / -1; grid-row: 2; }
     }
 
+    @@media (max-width: 700px) {
+        .course-catalog { grid-template-columns: 1fr; }
+        .learning-progress { padding: 12px; gap: 8px; }
+        .learning-progress strong { font-size: 1rem; }
+    }
     @@media (max-width: 600px) {
         .courses-page {
             padding-top: 16px;
@@ -501,7 +451,6 @@
                     Id = course.Id,
                     Title = course.Title,
                     Description = course.Description,
-                    ImgUrl = course.ImgUrl,
                     Level = course.Level,
                     Theme = course.Theme,
                     CompletedChapters = completedCount,
@@ -568,75 +517,20 @@
             : DashBoardCourseStatus.InProgress;
     }
 
-    private static Color GetStatusColor(DashBoardCourseStatus status)
-    {
-        return status switch
-        {
-            DashBoardCourseStatus.Completed => Color.Success,
-            DashBoardCourseStatus.InProgress => Color.Primary,
-            _ => Color.Default
-        };
-    }
-
-    private static string GetStatusLabel(DashBoardCourseStatus status)
-    {
-        return status switch
-        {
-            DashBoardCourseStatus.Completed => "Completed",
-            DashBoardCourseStatus.InProgress => "In Progress",
-            _ => "Not Started"
-        };
-    }
-
     private static string GetActionLabel(DashBoardCourseStatus status)
     {
-        return status == DashBoardCourseStatus.NotStarted ? "Start Course" : "Continue Course";
-    }
-
-    private static string GetLevelLabel(CourseLevel level)
-    {
-        return level switch
+        return status switch
         {
-            CourseLevel.Beginner => "Beginner",
-            CourseLevel.Intermediate => "Intermediate",
-            CourseLevel.Advanced => "Advanced",
-            CourseLevel.Expert => "Expert",
-            _ => level.ToString()
+            DashBoardCourseStatus.Completed => "Review course",
+            DashBoardCourseStatus.InProgress => "Continue learning",
+            _ => "Start course"
         };
     }
-
-    private static Color GetLevelColor(CourseLevel level)
-    {
-        return level switch
-        {
-            CourseLevel.Beginner => Color.Success,
-            CourseLevel.Intermediate => Color.Info,
-            CourseLevel.Advanced => Color.Warning,
-            CourseLevel.Expert => Color.Error,
-            _ => Color.Default
-        };
-    }
-
-    private static string GetCourseCardClass(DashBoardCourseStatus status, CourseTheme theme)
-    {
-        var statusClass = status switch
-        {
-            DashBoardCourseStatus.Completed => "course-card completed",
-            DashBoardCourseStatus.InProgress => "course-card in-progress",
-            _ => "course-card not-started"
-        };
-
-        return theme == CourseTheme.Unity
-            ? $"{statusClass} unity-course"
-            : statusClass;
-    }
-
     private sealed class CourseCardInfo
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public string ImgUrl { get; set; } = string.Empty;
         public CourseLevel Level { get; set; }
         public CourseTheme Theme { get; set; }
         public int CompletedChapters { get; set; }
