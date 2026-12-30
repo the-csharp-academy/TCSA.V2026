@@ -200,13 +200,15 @@
     .course-world {
         margin: 24px -12px 0;
         padding: clamp(12px, 2vw, 28px);
-        background: #dae3ff url('/img/course-islands/sky.jpg') center top / 100% auto no-repeat;
+        --course-accent: var(--mud-palette-primary);
+        --course-track: color-mix(in srgb, var(--mud-palette-text-primary) 15%, var(--mud-palette-surface));
+        background: color-mix(in srgb, #4673ff 20%, var(--mud-palette-background));
         border-radius: 24px;
-        color: #101838;
+        color: var(--mud-palette-text-primary);
     }
 
     .learning-progress, .course-world .course-card {
-        background: #fff;
+        background: var(--mud-palette-surface);
         border-radius: 18px;
         box-shadow: 0 5px 15px #1b307829;
     }
@@ -230,7 +232,7 @@
     }
 
     .learning-progress progress {
-        accent-color: #192476;
+        accent-color: var(--course-accent);
         width: 100%;
         min-width: 0;
         height: 22px;
@@ -274,6 +276,7 @@
         font-size: .75rem;
         font-weight: 700;
         background: white;
+        color: #101838;
         box-shadow: 0 2px 6px #18255225;
     }
 
@@ -295,7 +298,7 @@
         margin: 6px 0 20px;
         font-size: .95rem;
         line-height: 1.45;
-        color: #394262;
+        color: var(--mud-palette-text-secondary);
     }
 
     .chapter-progress, .course-actions, .chapter-count, .course-action {
@@ -315,20 +318,20 @@
     .chapter-track {
         height: 10px;
         margin-top: 7px;
-        background: linear-gradient(to right, var(--fill, #192476) calc(100% * var(--done) / var(--chapters)), #dce1ef 0);
+        background: linear-gradient(to right, var(--fill, var(--course-accent)) calc(100% * var(--done) / var(--chapters)), var(--course-track) 0);
         mask: linear-gradient(to right, black calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--chapters)) 100%;
         border-radius: 3px;
     }
 
     .course-actions {
         margin-top: 18px;
-        color: #192476;
+        color: var(--course-accent);
     }
 
     .course-actions .mud-icon-button {
         color: inherit;
-        background: #f4f6fc;
-        border: 1px solid #dde2f0;
+        background: color-mix(in srgb, currentColor 6%, var(--mud-palette-surface));
+        border: 1px solid var(--course-track);
         border-radius: 10px;
         padding: 9px;
     }
@@ -341,23 +344,23 @@
         font: inherit;
         font-weight: 700;
         color: inherit;
-        background: white;
+        background: transparent;
         border: 2px solid currentColor;
         cursor: pointer;
     }
 
     .course-world .InProgress .course-action {
-        background: #192476;
-        border-color: #192476;
+        background: color-mix(in srgb, var(--course-accent) 72%, black);
+        border-color: transparent;
         color: white;
     }
 
     .course-world .Completed { --fill: #00ac56; }
 
     .course-world .Completed .course-action {
-        background: #d0f9df;
-        border-color: #9ce8ba;
-        color: #075731;
+        background: color-mix(in srgb, var(--fill) 16%, var(--mud-palette-surface));
+        border-color: color-mix(in srgb, var(--fill) 40%, var(--mud-palette-surface));
+        color: color-mix(in srgb, #00974b 35%, var(--mud-palette-text-primary));
     }
 
     .course-actions button:hover { filter: brightness(.93); }
