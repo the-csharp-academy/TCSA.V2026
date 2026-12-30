@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using TCSA.V2026.Data.Enums;
@@ -9,20 +11,26 @@ namespace TCSA.V2026.IntegrationTests;
 public class FeedServiceTests : IntegrationTestsBase
 {
     private FeedService _feedService;
+    private ServiceProvider _cacheProvider;
 
     [SetUp]
     public void SetUp()
     {
-        BaseSetup();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHybridCache();
+        _cacheProvider = services.BuildServiceProvider();
+
         var loggerMock = new Mock<ILogger<UserService>>();
         var userService = new UserService(DbContextFactory, loggerMock.Object);
-        _feedService = new FeedService(DbContextFactory, userService);
+        var cache = _cacheProvider.GetRequiredService<HybridCache>();
+        _feedService = new FeedService(DbContextFactory, userService, cache);
     }
 
     [TearDown]
     public void TearDown()
     {
-        BaseTearDown();
+        _cacheProvider.Dispose();
     }
 
     [Test]
