@@ -19,6 +19,7 @@ public class CourseHelper
             LinqCourse.Instance,
             DataStructuresCourse.Instance,
             UnityMovingObjectCourse.Instance,
+            ScalabilityCourse.Instance,
             //UnityCSharpCourse.GetUnityCSharpCourse()
         ];
     }

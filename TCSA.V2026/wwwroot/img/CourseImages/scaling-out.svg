@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="415" viewBox="0 0 640 415" role="img" aria-labelledby="title desc">
+  <title id="title">Horizontal scaling</title>
+  <desc id="desc">A load balancer routes each search to one of three API instances. All three query the same SQL Server database.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#536582"/>
+    </marker>
+  </defs>
+  <rect width="640" height="415" rx="18" fill="#f3f6fc"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="21" text-anchor="middle" font-weight="700" fill="#182c49">
+    <text x="320" y="35">Availability searches</text>
+    <g stroke="#536582" stroke-width="3.5" fill="none" marker-end="url(#arrow)">
+      <path d="M320 45V76"/>
+      <path d="M320 140V168H110V201"/>
+      <path d="M320 140V201"/>
+      <path d="M320 168H530V201"/>
+      <path d="M110 268V305H243V340"/>
+      <path d="M320 268V340"/>
+      <path d="M530 268V305H397V340"/>
+    </g>
+  <g transform="translate(195 80)">
+    <rect width="250" height="60" rx="13" fill="#5741ac"/>
+    <text x="125" y="37" fill="white">Load balancer</text>
+  </g>
+  <g transform="translate(20 205)">
+    <rect width="180" height="63" rx="13" fill="#315695"/>
+    <text x="90" y="38.5" fill="white">API 1</text>
+  </g>
+  <g transform="translate(230 205)">
+    <rect width="180" height="63" rx="13" fill="#315695"/>
+    <text x="90" y="38.5" fill="white">API 2</text>
+  </g>
+  <g transform="translate(440 205)">
+    <rect width="180" height="63" rx="13" fill="#315695"/>
+    <text x="90" y="38.5" fill="white">API 3</text>
+  </g>
+  <g transform="translate(175 344)">
+    <rect width="290" height="54" rx="13" fill="#09665f"/>
+    <text x="145" y="34" fill="white">Shared SQL Server</text>
+  </g>
+  </g>
+</svg>
