@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="290" viewBox="0 0 640 290" role="img" aria-labelledby="title desc">
+  <title id="title">Vertical scaling</title>
+  <desc id="desc">The same API runs on a larger server. SQL Server stays unchanged.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#536582"/>
+    </marker>
+  </defs>
+  <rect width="640" height="290" rx="18" fill="#f3f6fc"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="21" text-anchor="middle" font-weight="700" fill="#182c49">
+    <text x="150" y="37">Before</text>
+    <text x="490" y="37">After scaling up</text>
+  <g transform="translate(20 55)">
+    <rect width="260" height="84" rx="13" fill="#315695"/>
+    <text x="130" y="32" fill="white">One API server</text>
+    <text x="130" y="60" fill="white" font-size="18" font-weight="400">2 vCPUs · 4 GB RAM</text>
+  </g>
+  <g transform="translate(360 55)">
+    <rect width="260" height="84" rx="13" fill="#5741ac"/>
+    <text x="130" y="32" fill="white">One API server</text>
+    <text x="130" y="60" fill="white" font-size="18" font-weight="400">4 vCPUs · 8 GB RAM</text>
+  </g>
+    <g stroke="#536582" stroke-width="4" marker-end="url(#arrow)">
+      <path d="M292 97H348"/>
+      <path d="M150 143V192"/>
+      <path d="M490 143V192"/>
+    </g>
+  <g transform="translate(20 200)">
+    <rect width="260" height="62" rx="13" fill="#09665f"/>
+    <text x="130" y="38" fill="white">SQL Server</text>
+  </g>
+  <g transform="translate(360 200)">
+    <rect width="260" height="62" rx="13" fill="#09665f"/>
+    <text x="130" y="38" fill="white">SQL Server</text>
+  </g>
+  </g>
+</svg>
