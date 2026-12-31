@@ -43,6 +43,13 @@
                     IconColor="Color.Primary">
             Blog
         </MudNavLink>
+        <MudNavLink Href="mentorship"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.SupervisorAccount"
+                    UserAttributes="@(new() { ["id"] = "nav-mentorship" })"
+                    IconColor="Color.Primary">
+            Mentorship
+        </MudNavLink>
         <AuthorizeView>
             <Authorized>
                 <MudNavGroup Title="Dashboard" Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Primary" UserAttributes="@(new() { ["id"] = "nav-dashboard-group" })">
@@ -151,7 +158,6 @@
         </AuthorizeView>
         <AuthorizeView Roles="Admin">
             <MudNavLink Href="admin" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.List">Admin</MudNavLink>
-            <MudNavLink Href="mentorship" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.List">Mentorship</MudNavLink>
         </AuthorizeView>
 </MudNavMenu>
 </div>

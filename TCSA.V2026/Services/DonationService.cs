@@ -49,8 +49,7 @@ public sealed class DonateService : IDonateService
 
         await using var db = await _factory.CreateDbContextAsync();
 
-        var userStripe = await GetOrCreateUserStripeAsync(db, request.AppUserId);
-        await EnsureStripeCustomerAsync(db, userStripe, request.Email);
+        var customerId = await StripeCustomerMap.GetAsync(db, _stripeClient, request.AppUserId, request.Email, "tcsa_contribution");
 
         var donation = new UserDonation
         {
@@ -67,7 +66,7 @@ public sealed class DonateService : IDonateService
         db.UserDonations.Add(donation);
         await db.SaveChangesAsync();
 
-        var session = await CreateDonationCheckoutSessionAsync(userStripe.StripeCustomerId, donation, request.IsMonthly);
+        var session = await CreateDonationCheckoutSessionAsync(customerId, donation, request.IsMonthly);
 
         donation.StripeCheckoutSessionId = session.Id;
         await db.SaveChangesAsync();
@@ -122,53 +121,6 @@ public sealed class DonateService : IDonateService
     private static string NormalizeCurrency(string? currency)
         => string.IsNullOrWhiteSpace(currency) ? "usd" : currency.Trim().ToLowerInvariant();
 
-    private async Task<UserStripe> GetOrCreateUserStripeAsync(ApplicationDbContext db, string appUserId)
-    {
-        var map = await db.UserStripe.FirstOrDefaultAsync(x => x.AppUserId == appUserId);
-
-        if (map is not null)
-        {
-            return map;
-        }
-
-        map = new UserStripe
-        {
-            AppUserId = appUserId,
-            Status = AccountabilityStatus.Pending,
-            CreatedUtc = DateTime.UtcNow,
-            UpdatedUtc = DateTime.UtcNow
-        };
-
-        db.UserStripe.Add(map);
-        await db.SaveChangesAsync();
-
-        return map;
-    }
-
-    private async Task EnsureStripeCustomerAsync(ApplicationDbContext db, UserStripe map, string? email)
-    {
-        if (!string.IsNullOrWhiteSpace(map.StripeCustomerId))
-        {
-            return;
-        }
-
-        var customerService = new CustomerService(_stripeClient);
-
-        var customer = await customerService.CreateAsync(new CustomerCreateOptions
-        {
-            Email = email,
-            Metadata = new Dictionary<string, string>
-            {
-                ["app_user_id"] = map.AppUserId,
-                ["purpose"] = "tcsa_contribution"
-            }
-        });
-
-        map.StripeCustomerId = customer.Id;
-        map.UpdatedUtc = DateTime.UtcNow;
-
-        await db.SaveChangesAsync();
-    }
 
     private async Task<Session> CreateDonationCheckoutSessionAsync(string stripeCustomerId, UserDonation donation, bool isMonthly)
     {

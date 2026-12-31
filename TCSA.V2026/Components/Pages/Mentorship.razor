@@ -4,6 +4,10 @@
 @using TCSA.V2026.Data.Models.Options
 @rendermode RenderMode.InteractiveServer
 @inject IOptions<LinksOptions> LinkOptions
+@inject TCSA.V2026.Services.MentorshipService Billing
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+@inject ILogger<Mentorship> Logger
 <PageTitle>1-on-1 Mentorship - The C# Academy</PageTitle>
 
 <div class="mentorship-page">
@@ -14,20 +18,20 @@
                 <MudItem xs="12" md="6" Class="d-flex flex-column justify-center">
                     <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined" Class="mb-4 mentorship-chip">Personalized Learning</MudChip>
                     <h1 class="mentorship-title mud-typography-h2">
-                        Level Up Your Skills With Personalized 1-on-1 Mentorship
+                        One-on-one C# mentorship with Pablo
                     </h1>
                     <MudText Class="mt-4 mentorship-subtitle mud-typography-body1" Style="opacity: 0.95;">
-                        Get expert guidance tailored to your goals. Whether you're starting your C# journey or mastering advanced concepts, we're here to accelerate your growth.
+                        Bring a project, a bug or a career goal. We’ll review your code together and choose what to practise next.
                     </MudText>
 
                     <MudStack Row="true" Spacing="3" Class="mt-8">
                         <MudButton Variant="Variant.Filled"
                                    Color="Color.Success"
                                    Size="Size.Large"
-                                   StartIcon="@Icons.Material.Filled.Edit"
+                                   StartIcon="@Icons.Material.Filled.ArrowDownward"
                                    Class="mentorship-subscribe-btn"
                                    OnClick="@ScrollToSubscribe">
-                            Subscribe Now
+                            Compare plans
                         </MudButton>
                     </MudStack>
                 </MudItem>
@@ -227,7 +231,7 @@
             </MudGrid>
         </MudPaper>
 
-        <MudGrid Spacing="4" Class="mt-8">
+        <MudGrid id="audience-tracks" Spacing="4" Class="mt-8">
             <MudItem xs="12" md="6">
                 <MudPaper Class="track-card beginner-track pa-6" Elevation="5">
                     <div class="track-icon">
@@ -284,57 +288,58 @@
 
     <!-- Pricing/Subscription Section -->
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-15 mb-10">
-        <MudPaper Class="subscription-section pa-10" Elevation="6">
-            <MudText Typo="Typo.h4" Class="mb-2 text-center fw-bold">Ready to Start Your Journey?</MudText>
-            <MudText Typo="Typo.body1" Class="mb-8 text-center mentor-muted-text">
-                Join our mentorship program and transform your learning experience
+        <MudPaper id="plans" Class="subscription-section pa-5 pa-md-10" Elevation="2">
+            <MudText Typo="Typo.h4" HtmlTag="h2" Class="text-center fw-bold">Choose your monthly plan</MudText>
+            <MudText Class="mt-3 mb-8 text-center mentor-muted-text">
+                All plans include one-on-one sessions with Pablo. Prices are in USD and subscriptions renew monthly.
             </MudText>
 
-            <MudGrid Spacing="3" Class="mt-4">
-                <MudItem xs="12" md="4" Class="d-flex justify-center">
-                    <MudPaper Class="pricing-card" Elevation="4">
-                        <MudCardContent>
-                            <MudText Typo="Typo.h6" Class="text-center mb-2">Starter</MudText>
-                            <MudText Typo="Typo.h4" Class="text-center pricing-price mud-primary-text fw-bold">$29.99</MudText>
-                            <MudText Typo="Typo.body2" Class="text-center mentor-muted-text mb-4">per month</MudText>
-                            <MudText Typo="Typo.h5" Class="text-center mud-primary-text fw-bold mb-4">2 Session/Month</MudText>
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-6">
-                                Get Started
-                            </MudButton>
-                        </MudCardContent>
-                    </MudPaper>
-                </MudItem>
+            <MudGrid Spacing="3">
+                @foreach (var plan in Billing.Plans)
+                {
+                    <MudItem xs="12" md="4" Class="d-flex justify-center">
+                        <article class="pricing-card @(plan.Featured ? "pricing-card-featured" : "")">
+                            @if (plan.Featured)
+                            {
+                                <span class="featured-badge">Popular</span>
+                            }
 
-                <MudItem xs="12" md="4" Class="d-flex justify-center">
-                    <MudPaper Class="pricing-card pricing-card-featured" Elevation="8">
-                        <div class="featured-badge">Popular</div>
-                        <MudCardContent>
-                            <MudText Typo="Typo.h6" Class="text-center mb-2">Professional</MudText>
-                            <MudText Typo="Typo.h4" Class="text-center pricing-price fw-bold">$39.99</MudText>
-                            <MudText Typo="Typo.body2" Class="text-center mb-4">per month</MudText>
-                            <MudText Typo="Typo.h5" Class="text-center mud-success-text fw-bold mb-4">4 Sessions/Month</MudText>
-                            <MudButton Variant="Variant.Filled" Color="Color.Success" FullWidth="true" Class="mt-6">
-                                Get Started
-                            </MudButton>
-                        </MudCardContent>
-                    </MudPaper>
-                </MudItem>
-
-                <MudItem xs="12" md="4" Class="d-flex justify-center">
-                    <MudPaper Class="pricing-card" Elevation="4">
-                        <MudCardContent>
-                            <MudText Typo="Typo.h6" Class="text-center mb-2">Elite</MudText>
-                            <MudText Typo="Typo.h4" Class="text-center pricing-price mud-primary-text fw-bold">$109.99</MudText>
-                            <MudText Typo="Typo.body2" Class="text-center mentor-muted-text mb-4">per month</MudText>
-                            <MudText Typo="Typo.h5" Class="text-center mud-primary-text fw-bold mb-4">Unlimited</MudText>
-  
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-6">
-                                Get Started
-                            </MudButton>
-                        </MudCardContent>
-                    </MudPaper>
-                </MudItem>
+                            <h3 class="mud-typography-h6">@plan.Name</h3>
+                            <p class="pricing-price">$@plan.Price <small>/ month</small></p>
+                            <p class="mb-6">@plan.Sessions</p>
+                            @if (plan.Configured)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="@(plan.Featured ? Color.Default : Color.Primary)"
+                                           FullWidth="true" Class="mt-auto" Disabled="@busy" OnClick="@(() => OpenStripeAsync(plan.Name))">
+                                    Subscribe to @plan.Name
+                                </MudButton>
+                            }
+                            else
+                            {
+                                <MudButton Variant="Variant.Filled" FullWidth="true" Class="mt-auto" Href="@ConsultationUrl">
+                                    Book a free consultation
+                                </MudButton>
+                            }
+                        </article>
+                    </MudItem>
+                }
             </MudGrid>
+
+            @if (error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-4">@error</MudAlert>
+            }
+            else if (CheckoutResult == "returned")
+            {
+                <MudAlert Severity="Severity.Info" Class="mt-4">Check your email for confirmation or review your subscription in billing.</MudAlert>
+            }
+
+            @if (Billing.Plans.Any(p => p.Configured))
+            {
+                <div class="text-center mt-6">
+                    <MudButton Disabled="@busy" OnClick="@(() => OpenStripeAsync())">Manage subscription</MudButton>
+                </div>
+            }
         </MudPaper>
     </MudContainer>
 
@@ -349,7 +354,7 @@
                        Color="Color.Primary"
                        Size="Size.Large"
                        StartIcon="@Icons.Material.Filled.Phone"
-                       Href="https://calendly.com/pablo-queensland/30min" Target="_blank">
+                       Href="@ConsultationUrl" Target="_blank">
                 Schedule Free Consultation
             </MudButton>
         </MudPaper>
@@ -503,31 +508,42 @@
         color: var(--mentor-muted) !important;
     }
 
-    .pricing-card {
-        border-radius: 12px;
-        transition: all 0.3s ease;
+    .mentorship-page [id], .mentorship-page .subscription-section {
+        scroll-margin-top: 96px;
+    }
+
+    .mentorship-page .pricing-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
         position: relative;
-        max-width: 320px;
         width: 100%;
+        padding: 32px 20px 22px;
+        border: 1px solid var(--mentor-border);
+        border-radius: 16px;
+        background: var(--mentor-surface);
     }
 
-    .pricing-price {
-        line-height: 1;
-        margin-bottom: 4px !important;
+    .mentorship-page .pricing-price {
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-weight: 700;
+        margin: 12px 0;
     }
 
-    .pricing-card-featured {
-        transform: scale(1.05);
-        background: linear-gradient(135deg, #1c236d 0%, #832a77 100%) !important;
+    .mentorship-page .pricing-price small {
+        font-size: 1rem;
+        font-weight: 400;
+    }
+
+    .mentorship-page .pricing-card-featured {
+        background: linear-gradient(135deg, #1c236d, #832a77);
         color: white;
     }
 
-    .pricing-card-featured .mud-typography {
-        color: white;
-    }
-
-    .pricing-card:hover {
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+    .mentorship-page .pricing-card-featured .mud-button-root {
+        background: white;
+        color: #1c236d;
     }
 
     .featured-badge {
@@ -906,6 +922,54 @@
 
 @code {
     private string LinkedinUrl => LinkOptions.Value.MentorLinkedin;
+    private const string ConsultationUrl = "https://calendly.com/pablo-queensland/30min";
+
+    [SupplyParameterFromQuery(Name = "checkout")]
+    public string? CheckoutResult { get; set; }
+
+    private bool busy;
+    private string? error;
+
+    private async Task OpenStripeAsync(string? plan = null)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+
+        try
+        {
+            var user = (await Authentication.GetAuthenticationStateAsync()).User;
+            var id = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (user.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(id))
+            {
+                Navigation.NavigateTo("/Account/Login?returnUrl=%2Fmentorship%23plans", forceLoad: true);
+
+                return;
+            }
+
+            var url = plan is null
+                ? await Billing.PortalAsync(id)
+                : await Billing.CheckoutAsync(id, plan);
+
+            Navigation.NavigateTo(url, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Unable to open Stripe for mentorship {Plan}", plan);
+            error = plan is null
+                ? "Couldn’t open billing. Sign in with the Academy account you used to subscribe."
+                : "Couldn’t open checkout. Please try again or book a free consultation below.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
 
     private async Task ScrollToSubscribe()
     {
