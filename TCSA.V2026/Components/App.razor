@@ -75,6 +75,12 @@
 
 <body>
     <Routes @rendermode="RenderModeForPage" HideAds="@HideAds" />
+    <dialog id="components-reconnect-modal" aria-labelledby="connection-status" data-permanent data-nosnippet>
+        <p id="connection-status" role="status"></p>
+        <button type="button" id="connection-retry">Try again</button>
+        <button type="button" id="connection-reload">Reload page</button>
+    </dialog>
+    <script src="@Assets["js/reconnect.js"]"></script>
     <script src="_framework/blazor.web.js"></script>
     <script src=@Assets["_content/MudBlazor/MudBlazor.min.js"]></script>
     <script src=@Assets["_content/Extensions.MudBlazor.StaticInput/NavigationObserver.js"]></script>
