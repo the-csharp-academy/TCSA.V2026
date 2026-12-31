@@ -1,3 +1,29 @@
+#components-reconnect-modal {
+    margin: auto;
+    max-width: min(26rem, 90vw);
+    padding: 1.5rem;
+    border: none;
+    border-radius: 12px;
+    background: var(--mud-palette-surface, white);
+    color: var(--mud-palette-text-primary, #202333);
+}
+
+#components-reconnect-modal::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
+#components-reconnect-modal button {
+    margin-top: 1rem;
+    padding: .5rem 1rem;
+    border-radius: 6px;
+    background: var(--mud-palette-primary, #4841b8);
+    color: var(--mud-palette-primary-text, white);
+}
+
+#components-reconnect-modal button[hidden] {
+    display: none;
+}
+
 .password-page {
     display: flex;
     justify-content: center;
